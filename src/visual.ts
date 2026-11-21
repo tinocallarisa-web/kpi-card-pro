@@ -2640,6 +2640,7 @@ export class Visual implements IVisual {
             // Script inside an SVG does not run in an <img> context either.
             img.src = imgSrc;
             img.alt = "";
+            img.className = "kpi-image";
             img.setAttribute("aria-hidden", "true");
             img.style.cssText =
                 `height:${h}px;width:auto;max-width:45%;object-fit:contain;` +
@@ -3098,19 +3099,19 @@ export class Visual implements IVisual {
             }
         }
 
+        // REJILLA (small multiples): la tarjeta mantiene su estructura y se ESCALA entera (Tino, 21-11: "que mantenga
+        // su estructura original y cambie el tamaño"; "no quiero que se eliminen elementos: el cliente paga por algo
+        // que no va a ver"). Encoger cada pieza por separado la desfiguraba: la bandera, la tendencia y los márgenes
+        // no bajaban al ritmo de la letra. Con zoom todo baja en la misma proporción y no se retira nada; mismo
+        // factor en todas para que se sigan comparando. Si ni al 40 % caben, se quedan al 40 % y hay scroll.
         const rejilla = root.querySelector(".kpi-grid") as HTMLElement | null;
-        const desborda = rejilla
-            ? () => {
-                if (rejilla.scrollHeight > rejilla.clientHeight + 1 || this.seSale(root)) return true;
-                // El borde inferior de la última fila cortado por un píxel no da scroll, pero se ve.
-                const fondo = rejilla.getBoundingClientRect().bottom + 0.5;
-                return (Array.from(rejilla.children) as HTMLElement[]).some(t => t.getBoundingClientRect().bottom > fondo);
-            }
-            : () => this.seSale(root);
+        if (rejilla) { this.escalaRejilla(rejilla); return; }
+
+        const desborda = () => this.seSale(root);
         if (root.clientHeight <= 0 || !desborda()) return;   // sin caja de layout no se mide nada
-        // TEXTO QUE ENCOGE CON EL VISUAL (2.6, norma de la colección): antes de retirar nada, TODO el texto baja a la
-        // vez, hasta el 60 % del tamaño elegido y nunca por debajo de 8 px. Solo si ni así cabe se retira lo
-        // accesorio, uno a uno, y tras cada retirada se vuelve a buscar el tamaño más grande que entra.
+        // TEXTO QUE ENCOGE CON EL VISUAL (2.6, norma de la colección): antes de retirar nada, TODO baja a la vez
+        // (letra, nunca por debajo de 8 px; número, nunca por debajo de 12; tendencia). Solo si ni así cabe se
+        // retira lo accesorio, uno a uno, y tras cada retirada se vuelve a buscar el tamaño más grande que entra.
         // Idempotente: parte siempre del tamaño original (data-fs0), y el número no pasa del que le dejó el ajuste
         // a lo ancho de arriba.
         const els = (Array.from(root.querySelectorAll("*")) as HTMLElement[])
@@ -3118,42 +3119,11 @@ export class Visual implements IVisual {
         for (const e of els) { if (!e.dataset.fs0) { e.dataset.fs0 = String(parseFloat(e.style.fontSize) || 0); } }
         const topeValor = new Map<HTMLElement, number>();
         for (const v of valores) { topeValor.set(v, parseFloat(v.style.fontSize) || 28); }
-        // Tino, 21-11: "no quiero que se eliminen elementos: el cliente paga por algo que no va a ver; prefiero que se
-        // vea pequeño". Por eso el factor baja hasta 0,3 (el suelo de 8 px manda antes en casi todos los textos) y
-        // retirar es el último recurso, solo en la tarjeta única y solo si ni con todo al mínimo cabe.
         const PISO = 8, MIN_F = 0.3;
-        // En la rejilla encoge también la tarjeta, no solo la letra (Tino, 21-11: "las tarjetas se ven demasiado
-        // grandes"): relleno, hueco interior y alto de la tendencia bajan con el mismo factor.
-        const tarjetas = rejilla ? (Array.from(rejilla.children) as HTMLElement[]) : [];
         const sparks = Array.from(root.querySelectorAll(".kpi-sparkline")) as HTMLElement[];
-        // El separador de los secundarios (8 px de margen y 8 de relleno) también baja con la tarjeta.
-        const pies = rejilla ? (Array.from(rejilla.querySelectorAll(".kpi-secondary-row, .kpi-secondary-stack, .kpi-secondary-stack2")) as HTMLElement[]) : [];
         for (const sp of sparks) { if (!sp.dataset.h0) { sp.dataset.h0 = String(parseFloat(sp.style.height) || 40); } }
-        if (rejilla && !rejilla.dataset.gap0) { rejilla.dataset.gap0 = String(parseFloat(rejilla.style.gap) || 12); }
         const encoge = (f: number) => {
             const g = Math.min(1, f);
-            if (rejilla) {
-                const gap0 = parseFloat(rejilla.dataset.gap0 || "12") || 12;
-                rejilla.style.gap = `${Math.max(Math.min(4, gap0), Math.round(gap0 * g))}px`;
-            }
-            for (const t of tarjetas) {
-                t.style.padding = `${Math.max(3, Math.round(10 * g))}px ${Math.max(6, Math.round(12 * g))}px`;
-            }
-            if (rejilla) {
-                // Interlineado más ceñido al encoger: a 8 px el "normal" de la fuente deja 3 px de aire por línea.
-                for (const e of els) { e.style.lineHeight = g < 1 ? "1.15" : ""; }
-                rejilla.querySelectorAll(".kpi-label").forEach(n => {
-                    const e = n as HTMLElement;
-                    if (e.style.marginBottom) e.style.marginBottom = `${Math.max(1, Math.round(4 * g))}px`;
-                });
-                rejilla.querySelectorAll(".kpi-variance-pill").forEach(n => {
-                    (n as HTMLElement).style.paddingTop = (n as HTMLElement).style.paddingBottom = g < 0.8 ? "0px" : "";
-                });
-            }
-            for (const pie of pies) {
-                const m = `${Math.max(2, Math.round(8 * g))}px`;
-                pie.style.marginTop = m; pie.style.paddingTop = m;
-            }
             for (const sp of sparks) {
                 const h0 = parseFloat(sp.dataset.h0 || "40") || 40;
                 sp.style.height = `${Math.max(Math.min(10, h0), Math.round(h0 * g))}px`;
@@ -3183,9 +3153,6 @@ export class Visual implements IVisual {
             return true;
         };
         if (mejor()) return;
-        // REJILLA (small multiples): nunca se retira nada. Si ni con todo al mínimo entran (treinta tarjetas en un
-        // visual pequeño), se quedan al mínimo, completas, y la rejilla se desplaza.
-        if (rejilla) { encoge(MIN_F); return; }
         const orden = [".kpi-sparkline", ".kpi-sub-row",
                        ".kpi-secondary-row, .kpi-secondary-stack, .kpi-secondary-stack2, .kpi-secondary-col",
                        ".kpi-status", ".kpi-variance-pill", ".kpi-label"];
@@ -3212,6 +3179,36 @@ export class Visual implements IVisual {
             return;
         }
         encoge(MIN_F);   // solo queda el número: lo más pequeño permitido
+    }
+
+    /** Escala uniforme de las tarjetas de la rejilla (zoom) hasta que entran todas sin desplazamiento; mínimo 0,4. */
+    private escalaRejilla(rejilla: HTMLElement): void {
+        const tarjetas = Array.from(rejilla.children) as HTMLElement[];
+        if (!tarjetas.length || rejilla.clientHeight <= 0) return;
+        if (!rejilla.dataset.gap0) { rejilla.dataset.gap0 = String(parseFloat(rejilla.style.gap) || 12); }
+        const gap0 = parseFloat(rejilla.dataset.gap0) || 12;
+        const aplica = (z: number) => {
+            for (const t of tarjetas) { t.style.zoom = z < 1 ? String(z) : ""; }
+            rejilla.style.gap = `${Math.max(2, Math.round(gap0 * z))}px`;
+        };
+        const sobra = (): boolean => {
+            if (rejilla.scrollHeight > rejilla.clientHeight + 1) return true;
+            // El borde inferior de la última fila cortado por un píxel no da scroll, pero se ve.
+            const fondo = rejilla.getBoundingClientRect().bottom + 0.5;
+            return tarjetas.some(t => t.getBoundingClientRect().bottom > fondo);
+        };
+        const Z_MIN = 0.4;
+        aplica(1);
+        if (!sobra()) return;
+        aplica(Z_MIN);
+        if (sobra()) return;   // ni a la mitad: a la mitad, completas, con desplazamiento
+        let lo = Z_MIN, hi = 1;
+        for (let i = 0; i < 8; i++) {
+            const mid = (lo + hi) / 2;
+            aplica(mid);
+            if (sobra()) { hi = mid; } else { lo = mid; }
+        }
+        aplica(Math.floor(lo * 100) / 100);
     }
 
     /**
@@ -3256,6 +3253,9 @@ export class Visual implements IVisual {
     }
 
     private fitSecondaryColumns(root: HTMLElement): void {
+        // Se decide a tamaño completo: la escala de la rejilla (zoom) la vuelve a poner fitToSize() después. Con la
+        // tarjeta ya escalada, la caja medía en px de pantalla y el relleno en px de CSS, y los secundarios se retiraban.
+        root.querySelectorAll(".kpi-grid > div").forEach(t => { (t as HTMLElement).style.zoom = ""; });
         const recortado = (el: HTMLElement) => el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1;
 
         const encajaAbajo = (row: HTMLElement): boolean => {

@@ -8,10 +8,10 @@
   before anything is hidden. On a single card, items are hidden only if even that is not enough, in the usual order
   (trend, prior/target, secondary KPIs, status, variance, label), and they come back if they fit again. With room to
   spare, the chosen sizes are used, so saved reports look the same.
-- **Small multiples never hide anything.** When the cards do not fit, text, padding, gaps, line spacing and the trend
-  line shrink by the same amount on every card, so they stay comparable and the scroll bar goes away. If the cards do
-  not fit even at the smallest size (many cards in a small visual), they stay complete at that size and the grid
-  scrolls.
+- **Small multiples scale down as a whole.** When the cards do not fit, every card is scaled down by the same amount,
+  keeping its layout exactly as designed (image, number, variance, prior/target, trend line and secondary KPIs, in the
+  same places and proportions), so nothing is hidden and the scroll bar goes away. If the cards do not fit even at
+  40 % (many cards in a small visual), they stay at 40 % and the grid scrolls.
 
 ### Fixed
 - In small cards, the label could be **cut off at the top** or squashed to nothing, and prior/target could overlap the

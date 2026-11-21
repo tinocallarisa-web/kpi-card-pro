@@ -66,11 +66,15 @@ REGIONES = [("North", 1_420_000, 1_310_000, 1_500_000), ("South", 980_000, 1_020
             ("Mountain", 330_000, 310_000, 300_000)]
 
 
-def dv_sm(objects=None, n=4, trend=False, sec=False):
+BANDERA = ("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")
+
+
+def dv_sm(objects=None, n=4, trend=False, sec=False, img=False):
     """Small multiples por región; con trend, 12 meses por tarjeta (Pro); con sec, dos secundarios (como la
     captura de Tino del 21-11: tendencia y Units/Margin en cada tarjeta)."""
     srcs = [("Net sales", "measure"), ("Net sales PY", "priorPeriod"), ("Budget", "target")]
     if sec: srcs += [("Units", "secondaryKpis"), ("Margin", "secondaryKpis")]
+    if img: srcs += [("Flag", "image")]
     sources = [{"displayName": nm, "queryName": f"Sum(S.{nm})", "roles": {r: True}, "isMeasure": True, "format": "#,0", "index": i}
                for i, (nm, r) in enumerate(srcs)]
     reg = {"displayName": "Region", "queryName": "S.Region", "roles": {"smallMultiples": True}, "index": len(srcs)}
@@ -78,6 +82,7 @@ def dv_sm(objects=None, n=4, trend=False, sec=False):
     def vals(v, py, bu):
         d = {"0": {"value": v}, "1": {"value": py}, "2": {"value": bu}}
         if sec: d.update({"3": {"value": round(v / 110)}, "4": {"value": round(v * 0.31)}})
+        if img: d[str(len(srcs) - 1)] = {"value": BANDERA}
         return d
     kids = []
     for (nm, v, py, bu) in REGIONES[:n]:
@@ -179,26 +184,32 @@ async def main():
         await pg.close()
 
         print("Small multiples: encoge para que entren todas sin desplazamiento y sin retirar nada")
+        # Con zoom (2.6) el tamaño EN PANTALLA es letra × zoom de la tarjeta; la letra en sí no cambia.
         GRID = """() => { const g = document.querySelector('.kpi-grid'); const v = Array.from(document.querySelectorAll('.kpi-value'));
             const fs = e => parseFloat(getComputedStyle(e).fontSize);
+            const z = e => { const t = e.closest('.kpi-grid > div'); return t ? (parseFloat(t.style.zoom) || 1) : 1; };
             const ap = Array.from(document.querySelectorAll('.kpi-value, .kpi-label, .kpi-variance-pill, .kpi-sub-row'))
-                .filter(e => e.offsetParent !== null && e.getBoundingClientRect().height < fs(e) * 0.95).length;
-            return { tarjetas: v.length, scroll: g ? g.scrollHeight > g.clientHeight + 1 : null,
-                     valores: [...new Set(v.map(fs))], min: Math.min(...Array.from(document.querySelectorAll('.kpi-grid *'))
-                        .filter(e => e.offsetParent !== null && e.childElementCount === 0 && e.textContent.trim()).map(fs)), aplastados: ap }; }"""
+                .filter(e => e.offsetParent !== null && e.getBoundingClientRect().height < fs(e) * z(e) * 0.95).length;
+            const fondo = g.getBoundingClientRect().bottom + 0.5;
+            return { tarjetas: v.length, scroll: g.scrollHeight > g.clientHeight + 1
+                         || Array.from(g.children).some(t => t.getBoundingClientRect().bottom > fondo),
+                     valores: [...new Set(v.map(fs))], zooms: [...new Set(Array.from(g.children).map(t => parseFloat(t.style.zoom) || 1))],
+                     enPantalla: Math.min(...Array.from(document.querySelectorAll('.kpi-grid *'))
+                        .filter(e => e.offsetParent !== null && e.childElementCount === 0 && e.textContent.trim()).map(e => fs(e) * z(e))),
+                     aplastados: ap }; }"""
         smfijo = dict(fijo, smallMultiples={"columns": 2})
         base = 19.6   # en la rejilla el número va al 70 % del elegido: max(16, 28 × 0,7)
         for (W, H, n, espera) in ((520, 360, 4, "sitio"), (340, 200, 4, "encoge"), (340, 150, 6, "scroll")):
             pg = await page(b, dv_sm(smfijo, n), W, H, name=f"04_sm_{W}x{H}_{n}")
             r = await pg.evaluate(GRID)
             if espera == "sitio":
-                check(f"SM {W}×{H} ({n}): con sitio, tamaños elegidos y sin scroll", r["valores"] == [base] and not r["scroll"], str(r))
+                check(f"SM {W}×{H} ({n}): con sitio, tamaño completo y sin scroll", r["zooms"] == [1] and r["valores"] == [base] and not r["scroll"], str(r))
             elif espera == "encoge":
-                check(f"SM {W}×{H} ({n}): entran todas encogiendo, sin scroll, mismo tamaño en todas",
-                      not r["scroll"] and len(r["valores"]) == 1 and r["valores"][0] < base and r["min"] >= 8 and r["aplastados"] == 0, str(r))
+                check(f"SM {W}×{H} ({n}): entran todas escaladas, sin scroll, mismo factor, misma estructura",
+                      not r["scroll"] and len(r["zooms"]) == 1 and r["zooms"][0] < 1 and r["valores"] == [base] and r["aplastados"] == 0, str(r))
             else:
-                check(f"SM {W}×{H} ({n}): encoge más allá del 60 % (o al mínimo con scroll), mismo tamaño, nada aplastado",
-                      len(r["valores"]) == 1 and r["valores"][0] <= 12 and r["min"] >= 8 and r["aplastados"] == 0, str(r))
+                check(f"SM {W}×{H} ({n}): escala (o a la mitad con scroll), mismo factor, nada aplastado",
+                      len(r["zooms"]) == 1 and (not r["scroll"] or r["zooms"] == [0.4]) and r["aplastados"] == 0, str(r))
             ev = await pg.evaluate("() => __ev.join('')")
             check(f"SM {W}×{H}: sin errores y eventos 1:1", not pg.__errs and ev.count("S") == ev.count("F") and "X" not in ev, f"{ev} {pg.__errs[:2]}")
             await pg.close()
@@ -206,28 +217,28 @@ async def main():
         print("Small multiples como la captura del 21-11: tendencia y secundarios, 9 tarjetas en 3 columnas")
         sm3 = dict(fijo, smallMultiples={"columns": 3})
         for (W, H) in ((560, 330), (700, 340)):
-            pg = await page(b, dv_sm(sm3, 9, trend=True, sec=True), W, H, name=f"05_smfull_{W}x{H}")
+            pg = await page(b, dv_sm(sm3, 9, trend=True, sec=True, img=True), W, H, name=f"05_smfull_{W}x{H}")
             r = await pg.evaluate(GRID)
             vis = await pg.evaluate("""() => ({ nombres: Array.from(document.querySelectorAll('.kpi-label')).filter(e => e.offsetParent !== null).length,
                 pills: Array.from(document.querySelectorAll('.kpi-variance-pill')).filter(e => e.offsetParent !== null).length,
                 sparks: Array.from(document.querySelectorAll('.kpi-sparkline')).filter(e => e.offsetParent !== null).length,
                 secs: Array.from(document.querySelectorAll('.kpi-grid > div')).filter(t => Array.from(t.querySelectorAll('.kpi-sec-value')).some(e => e.offsetParent !== null)).length,
                 subs: Array.from(document.querySelectorAll('.kpi-sub-row')).filter(e => e.offsetParent !== null).length })""")
-            check(f"SM completo {W}×{H}: 9 tarjetas sin scroll, mismo tamaño, nada aplastado",
-                  r["tarjetas"] == 9 and not r["scroll"] and len(r["valores"]) == 1 and r["min"] >= 8 and r["aplastados"] == 0, f"{r} {vis}")
+            check(f"SM completo {W}×{H}: 9 tarjetas sin scroll, mismo factor, nada aplastado",
+                  r["tarjetas"] == 9 and not r["scroll"] and len(r["zooms"]) == 1 and r["aplastados"] == 0, f"{r} {vis}")
             check(f"SM completo {W}×{H}: no se retira nada (nombre, variación, prior/target, tendencia y secundarios en las 9)",
                   all(vis[k] == 9 for k in ("nombres", "pills", "sparks", "secs", "subs")), str(vis))
             ev = await pg.evaluate("() => __ev.join('')")
             check(f"SM completo {W}×{H}: sin errores", not pg.__errs and "X" not in ev, f"{ev} {pg.__errs[:2]}")
             await pg.close()
         # Sin sitio ni al mínimo (5 filas en 180 px; 3 filas completas en 260 px): completas, al mínimo, con scroll
-        pg = await page(b, dv_sm(sm3, 9, trend=True, sec=True), 420, 180, name="05_smfull_420x180")
+        pg = await page(b, dv_sm(sm3, 9, trend=True, sec=True, img=True), 420, 180, name="05_smfull_420x180")
         r = await pg.evaluate(GRID)
-        check("SM completo 420×180: no caben ni al mínimo: completas, al mínimo y con scroll", r["scroll"] and r["valores"] == [12] and r["min"] >= 8, str(r))
+        check("SM completo 420×180: escala; si ni a la mitad, a la mitad con scroll", len(r["zooms"]) == 1 and (not r["scroll"] or r["zooms"] == [0.4]), str(r))
         await pg.close()
-        pg = await page(b, dv_sm(sm3, 9, trend=True, sec=True), 560, 260, name="05_smfull_560x260")
+        pg = await page(b, dv_sm(sm3, 9, trend=True, sec=True, img=True), 560, 260, name="05_smfull_560x260")
         r = await pg.evaluate(GRID)
-        check("SM completo 560×260: no caben ni al mínimo: completas, al mínimo y con scroll", r["scroll"] and r["valores"] == [12] and r["min"] >= 8, str(r))
+        check("SM completo 560×260: escala; si ni a la mitad, a la mitad con scroll", len(r["zooms"]) == 1 and (not r["scroll"] or r["zooms"] == [0.4]), str(r))
         await pg.close()
 
         await b.close()
