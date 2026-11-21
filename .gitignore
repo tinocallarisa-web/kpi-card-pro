@@ -141,3 +141,6 @@ vite.config.ts.timestamp-*
 # Power BI visual build output
 .tmp/
 dist/
+
+# Capturas del simulador (se regeneran)
+tools/simulador/capturas/

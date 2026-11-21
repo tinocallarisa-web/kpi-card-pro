@@ -3038,6 +3038,40 @@ export class Visual implements IVisual {
      * Va después de fitSecondaryColumns(): primero se aparta la columna derecha, que es
      * lo que más espacio quita al número.
      */
+    /**
+     * ¿Se sale algo de la tarjeta? scrollHeight no basta: con el contenido centrado en vertical lo que sobra se
+     * reparte arriba y abajo, y lo de arriba no se puede desplazar, así que scrollHeight no lo cuenta (a 160×80 el
+     * número salía cortado por arriba sin que nada lo detectara). Se mide la caja de cada elemento visible.
+     */
+    private seSale(root: HTMLElement): boolean {
+        if (root.scrollHeight > root.clientHeight + 1 || root.scrollWidth > root.clientWidth + 1) return true;
+        // La celda del número la comprime el flex y lo que no cabe se monta encima de la fila de secundarios sin
+        // salir de la tarjeta: también cuenta como no caber.
+        for (const c of Array.from(root.querySelectorAll(".kpi-metric-cell")) as HTMLElement[]) {
+            if (c.clientHeight > 0 && c.scrollHeight > c.clientHeight + 1) return true;
+            const pa = c.parentElement;
+            if (pa && pa !== root && pa.clientHeight > 0 && pa.scrollHeight > pa.clientHeight + 1) return true;
+        }
+        const caja = root.getBoundingClientRect();
+        const els = root.querySelectorAll(".kpi-value, .kpi-label, .kpi-variance-pill, .kpi-status, .kpi-sub-row, "
+            + ".kpi-sparkline, .kpi-secondary-row, .kpi-secondary-stack, .kpi-secondary-stack2, .kpi-secondary-col");
+        for (const n of Array.from(els) as HTMLElement[]) {
+            if (n.closest(".kpi-guide") || n.offsetParent === null) continue;
+            const r = n.getBoundingClientRect();
+            if (r.height <= 0) continue;
+            if (r.top < caja.top - 1 || r.bottom > caja.bottom + 1) return true;
+        }
+        // Un texto APLASTADO por el flex (la etiqueta con 6 px de alto para una letra de 11) no se sale de nada,
+        // pero se ve cortado: ningún texto puede tener menos alto que su letra.
+        const textos = root.querySelectorAll(".kpi-value, .kpi-label, .kpi-variance-pill, .kpi-status, .kpi-sub-row, .kpi-sec-value");
+        for (const n of Array.from(textos) as HTMLElement[]) {
+            if (n.closest(".kpi-guide") || n.offsetParent === null) continue;   // aplastado a 0 px también cuenta
+            const fs = parseFloat(getComputedStyle(n).fontSize) || 0;
+            if (n.getBoundingClientRect().height < fs * 0.95) return true;
+        }
+        return false;
+    }
+
     private fitToSize(root: HTMLElement): void {
         this.autoCrecer(root);
         const valores = Array.from(root.querySelectorAll(".kpi-value")) as HTMLElement[];
@@ -3062,14 +3096,70 @@ export class Visual implements IVisual {
         }
 
         if (root.querySelector(".kpi-grid")) return;   // la rejilla se desplaza; la tarjeta única no
-        const desborda = () => root.scrollHeight > root.clientHeight + 1;
+        const desborda = () => this.seSale(root);
+        if (root.clientHeight <= 0 || !desborda()) return;   // sin caja de layout no se mide nada
+        // TEXTO QUE ENCOGE CON EL VISUAL (2.6, norma de la colección): antes de retirar nada, TODO el texto baja a la
+        // vez, hasta el 60 % del tamaño elegido y nunca por debajo de 8 px. Solo si ni así cabe se retira lo
+        // accesorio, uno a uno, y tras cada retirada se vuelve a buscar el tamaño más grande que entra.
+        // Idempotente: parte siempre del tamaño original (data-fs0), y el número no pasa del que le dejó el ajuste
+        // a lo ancho de arriba.
+        const els = (Array.from(root.querySelectorAll("*")) as HTMLElement[])
+            .filter(e => e.style && e.style.fontSize && !e.closest(".kpi-guide"));
+        for (const e of els) { if (!e.dataset.fs0) { e.dataset.fs0 = String(parseFloat(e.style.fontSize) || 0); } }
+        const topeValor = new Map<HTMLElement, number>();
+        for (const v of valores) { topeValor.set(v, parseFloat(v.style.fontSize) || 28); }
+        const PISO = 8, MIN_F = 0.6;
+        const encoge = (f: number) => {
+            for (const e of els) {
+                const fs0 = parseFloat(e.dataset.fs0 || "0") || 0;
+                if (fs0 <= 0) continue;
+                let px = Math.max(Math.min(PISO, fs0), Math.round(fs0 * f * 2) / 2);
+                const tope = topeValor.get(e);
+                if (tope !== undefined) px = Math.min(px, tope);
+                e.style.fontSize = `${px}px`;
+            }
+        };
+        const mejor = (): boolean => {
+            encoge(1);
+            if (!desborda()) return true;
+            encoge(MIN_F);
+            if (desborda()) { encoge(1); return false; }
+            let lo = MIN_F, hi = 1;
+            for (let i = 0; i < 7; i++) {
+                const mid = (lo + hi) / 2;
+                encoge(mid);
+                if (desborda()) { hi = mid; } else { lo = mid; }
+            }
+            encoge(lo);
+            return true;
+        };
+        if (mejor()) return;
         const orden = [".kpi-sparkline", ".kpi-sub-row",
                        ".kpi-secondary-row, .kpi-secondary-stack, .kpi-secondary-stack2, .kpi-secondary-col",
                        ".kpi-status", ".kpi-variance-pill", ".kpi-label"];
-        for (const sel of orden) {
-            if (!desborda()) break;
-            root.querySelectorAll(sel).forEach(e => (e as HTMLElement).style.display = "none");
+        // Al ocultar se guarda el display en línea de cada elemento (la fila de prior/target lleva display: flex en
+        // línea; devolverle "" la dejaba sin hueco entre "Prior" y "Target").
+        const pon = (sel: string, ver: boolean) => root.querySelectorAll(sel).forEach(n => {
+            const e = n as HTMLElement;
+            if (!ver) {
+                if (e.style.display !== "none") e.dataset.disp = e.style.display;
+                e.style.display = "none";
+            } else {
+                e.style.display = e.dataset.disp ?? "";
+            }
+        });
+        for (let k = 0; k < orden.length; k++) {
+            pon(orden[k], false);
+            if (!mejor()) continue;
+            // Con este fuera puede que vuelva a caber algo retirado antes (sin los secundarios, el prior y el
+            // target entran encogiendo): se recupera, del más importante al menos.
+            for (let j = k - 1; j >= 0; j--) {
+                pon(orden[j], true);
+                if (!mejor()) { pon(orden[j], false); mejor(); }
+            }
+            return;
         }
+        encoge(MIN_F);   // solo queda el número: lo más pequeño permitido
     }
 
     /**
@@ -3095,8 +3185,7 @@ export class Visual implements IVisual {
             for (const e of els) { e.style.fontSize = `${(parseFloat(e.dataset.fs0 || "0") || 0) * (e === valor ? f : g)}px`; }
         };
         const anchoTexto = (el: HTMLElement): number => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; };
-        const cabe = () => root.scrollHeight <= root.clientHeight + 1 && root.scrollWidth <= root.clientWidth + 1
-            && anchoTexto(valor) <= valor.clientWidth - 0.5;
+        const cabe = () => !this.seSale(root) && anchoTexto(valor) <= valor.clientWidth - 0.5;
         // Centrado vertical con una sola tarjeta (sin tendencia, que necesita el ancho y el alto).
         // La celda ocupa todo el alto (flex: 1), así que el centrado va en ella, no en la raíz.
         const celda = valor.closest(".kpi-metric-cell") as HTMLElement | null;

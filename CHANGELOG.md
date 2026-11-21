@@ -1,5 +1,18 @@
 # Changelog — KPI Card Pro
 
+## [2.6.0.0] — unreleased
+
+### Changed
+- **All the text shrinks with a small card**, not just the main number. When the card is too small for everything, the
+  number, label, variance, prior/target and secondary KPIs shrink together (down to 60 % of their sizes, never below
+  8 px) before anything is hidden. Only if that is not enough are items hidden, in the usual order (trend,
+  prior/target, secondary KPIs, status, variance, label), and anything hidden earlier comes back if it fits again.
+  With room to spare, the chosen sizes are used, so saved reports look the same.
+
+### Fixed
+- In small cards, the label could be **cut off at the top** or squashed to nothing, and prior/target could overlap the
+  secondary KPIs: the card centres its content, so the overflow went upwards where it was not detected.
+
 ## [2.5.0.0] — 2026-11
 
 ### Changed
