@@ -2299,6 +2299,9 @@ export class Visual implements IVisual {
             this.container.removeChild(this.container.firstChild);
         }
         this.container.appendChild(root);
+        // En la rejilla la escala va primero: los secundarios se deciden con la tarjeta ya a su ancho de diseño.
+        const rejillaRender = root.querySelector(".kpi-grid") as HTMLElement | null;
+        if (rejillaRender) this.escalaRejilla(rejillaRender);
         this.fitSecondaryColumns(root);
         this.fitToSize(root);
         // Segunda pasada con el tamaño final: la barra de desplazamiento de la rejilla
@@ -2341,6 +2344,9 @@ export class Visual implements IVisual {
         });
     }
 
+    /** Ancho con el que se diseña cada tarjeta de la rejilla (2.6); la escala la encaja después en su celda. */
+    private anchoDiseno = 0;
+
     private renderGrid(root: HTMLElement, metrics: MetricData[], hc: boolean, themeFg: string, themeMuted: string): void {
         const s = this.formattingSettings.smallMultiples;
         const gap  = this.previewOf("small multiples layout") ? (s.gap.value ?? 12) : 12;
@@ -2375,7 +2381,21 @@ export class Visual implements IVisual {
             ? Math.floor((this.viewport.width - gap * (cols - 1)) / cols)
             : 0;
 
-        this.cellWidth = anchoCelda;
+        // ESTILO FIJO, TAMAÑO VARIABLE (Tino, 21-11: "yo defino un estilo y que se mantenga, que no cambie, que se
+        // reduzca"). La tarjeta se diseña siempre con al menos ANCHO_DISENO px y, si la celda es más estrecha, se
+        // escala entera (escalaRejilla). Antes se diseñaba al ancho de la celda y, al estrechar el visual, los
+        // secundarios pasaban de fila a lista: otra tarjeta, no la misma más pequeña.
+        // Solo con secundarios: son lo único que cambia de disposición con el ancho (fila, lista, columna). Sin ellos
+        // la tarjeta es la misma a cualquier ancho y se usa el de la celda, a tamaño completo.
+        // Con Position = Right explícito, la columna derecha exige su ancho mínimo (si no, se retiraba): ese es el
+        // ancho de diseño.
+        const sk = this.formattingSettings.secondaryKpis;
+        const derecha = String(sk.position.value?.["value"] ?? sk.position.value ?? "auto") === "right";
+        const ANCHO_DISENO = metrics.some(m => (m.secondary?.length ?? 0) > 0)
+            ? (derecha ? Math.max(300, sk.minWidth.value ?? 320) : 300) : 0;
+        const anchoDiseno = anchoCelda > 0 ? Math.max(anchoCelda, ANCHO_DISENO) : 0;
+        this.anchoDiseno = anchoDiseno > anchoCelda ? anchoDiseno : 0;   // 0: la celda basta, sin tope por ancho
+        this.cellWidth = anchoDiseno;
         metrics.forEach((metric, idx) => {
             const s2 = this.formattingSettings;
             const palette = this.host.colorPalette;
@@ -2405,7 +2425,7 @@ export class Visual implements IVisual {
             wrapper.dataset.selectionIndex = String(idx);
 
             const cell = this.buildMetricCell(metric, hc, false, themeFg, themeMuted, idx);
-            this.mountSecondary(wrapper, cell, metric, hc, anchoCelda, 12, true);
+            this.mountSecondary(wrapper, cell, metric, hc, anchoDiseno, 12, true);
             grid.appendChild(wrapper);
         });
 
@@ -3198,11 +3218,15 @@ export class Visual implements IVisual {
             return tarjetas.some(t => t.getBoundingClientRect().bottom > fondo);
         };
         const Z_MIN = 0.4;
-        aplica(1);
+        // Tope por ancho: la celda tiene que mostrar la tarjeta entera a su ancho de diseño.
+        const anchoCelda = tarjetas[0].getBoundingClientRect().width;
+        const zAncho = this.anchoDiseno > 0 && anchoCelda > 0 ? Math.min(1, anchoCelda / this.anchoDiseno) : 1;
+        const zMax = Math.max(Z_MIN, Math.floor(zAncho * 100) / 100);
+        aplica(zMax);
         if (!sobra()) return;
         aplica(Z_MIN);
-        if (sobra()) return;   // ni a la mitad: a la mitad, completas, con desplazamiento
-        let lo = Z_MIN, hi = 1;
+        if (sobra()) return;   // ni al mínimo: al mínimo, completas, con desplazamiento
+        let lo = Z_MIN, hi = zMax;
         for (let i = 0; i < 8; i++) {
             const mid = (lo + hi) / 2;
             aplica(mid);
@@ -3253,17 +3277,17 @@ export class Visual implements IVisual {
     }
 
     private fitSecondaryColumns(root: HTMLElement): void {
-        // Se decide a tamaño completo: la escala de la rejilla (zoom) la vuelve a poner fitToSize() después. Con la
-        // tarjeta ya escalada, la caja medía en px de pantalla y el relleno en px de CSS, y los secundarios se retiraban.
-        root.querySelectorAll(".kpi-grid > div").forEach(t => { (t as HTMLElement).style.zoom = ""; });
         const recortado = (el: HTMLElement) => el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1;
 
         const encajaAbajo = (row: HTMLElement): boolean => {
             const card = row.parentElement;
             if (!card) return false;
             const cs = getComputedStyle(card);
-            const fondo = card.getBoundingClientRect().bottom
-                - (parseFloat(cs.paddingBottom) || 0) - (parseFloat(cs.borderBottomWidth) || 0);
+            // Con la tarjeta escalada (zoom) la caja va en px de pantalla y el relleno en px de CSS: se convierte.
+            const caja = card.getBoundingClientRect();
+            const z = card.offsetHeight > 0 ? caja.height / card.offsetHeight : 1;
+            const fondo = caja.bottom
+                - ((parseFloat(cs.paddingBottom) || 0) + (parseFloat(cs.borderBottomWidth) || 0)) * z;
             if (row.getBoundingClientRect().bottom > fondo + 1) return false;
             // Solo los NUMEROS: medio numero es peor que ninguno. Los nombres de los KPI se
             // recortan con elipsis a proposito (llevan el nombre completo en el title).

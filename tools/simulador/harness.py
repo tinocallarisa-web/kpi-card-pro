@@ -73,7 +73,7 @@ def dv_sm(objects=None, n=4, trend=False, sec=False, img=False):
     """Small multiples por región; con trend, 12 meses por tarjeta (Pro); con sec, dos secundarios (como la
     captura de Tino del 21-11: tendencia y Units/Margin en cada tarjeta)."""
     srcs = [("Net sales", "measure"), ("Net sales PY", "priorPeriod"), ("Budget", "target")]
-    if sec: srcs += [("Units", "secondaryKpis"), ("Margin", "secondaryKpis")]
+    if sec: srcs += [("Units", "secondaryKpis"), ("Margin", "secondaryKpis"), ("Units PY", "secondaryPrior"), ("Margin PY", "secondaryPrior")]
     if img: srcs += [("Flag", "image")]
     sources = [{"displayName": nm, "queryName": f"Sum(S.{nm})", "roles": {r: True}, "isMeasure": True, "format": "#,0", "index": i}
                for i, (nm, r) in enumerate(srcs)]
@@ -81,7 +81,7 @@ def dv_sm(objects=None, n=4, trend=False, sec=False, img=False):
     mes = {"displayName": "Month", "queryName": "S.Month", "roles": {"trend": True}, "index": len(srcs) + 1}
     def vals(v, py, bu):
         d = {"0": {"value": v}, "1": {"value": py}, "2": {"value": bu}}
-        if sec: d.update({"3": {"value": round(v / 110)}, "4": {"value": round(v * 0.31)}})
+        if sec: d.update({"3": {"value": round(v / 33)}, "4": {"value": round(v * 0.31)}, "5": {"value": round(v / 34)}, "6": {"value": round(v * 0.30)}})
         if img: d[str(len(srcs) - 1)] = {"value": BANDERA}
         return d
     kids = []
@@ -227,10 +227,17 @@ async def main():
             check(f"SM completo {W}×{H}: 9 tarjetas sin scroll, mismo factor, nada aplastado",
                   r["tarjetas"] == 9 and not r["scroll"] and len(r["zooms"]) == 1 and r["aplastados"] == 0, f"{r} {vis}")
             check(f"SM completo {W}×{H}: no se retira nada (nombre, variación, prior/target, tendencia y secundarios en las 9)",
-                  all(vis[k] == 9 for k in ("nombres", "pills", "sparks", "secs", "subs")), str(vis))
+                  all(vis[k] == 9 for k in ("nombres", "sparks", "secs", "subs")) and vis["pills"] >= 9, str(vis))
             ev = await pg.evaluate("() => __ev.join('')")
             check(f"SM completo {W}×{H}: sin errores", not pg.__errs and "X" not in ev, f"{ev} {pg.__errs[:2]}")
             await pg.close()
+        # Estilo fijo (Tino, 21-11): la disposición de los secundarios no cambia al reducir el visual, solo la escala.
+        disp = []
+        for (W, H) in ((880, 1200), (560, 330), (420, 300)):
+            pg = await page(b, dv_sm(sm3, 9, trend=True, sec=True, img=True), W, H, name=f"06_estilo_{W}x{H}")
+            disp.append(await pg.evaluate("() => [...new Set(Array.from(document.querySelectorAll('[class^=kpi-secondary]')).map(e => e.className))].join()"))
+            await pg.close()
+        check("Estilo fijo: los secundarios mantienen su disposición a 880×1200, 560×330 y 420×300", len(set(disp)) == 1 and disp[0], str(disp))
         # Sin sitio ni al mínimo (5 filas en 180 px; 3 filas completas en 260 px): completas, al mínimo, con scroll
         pg = await page(b, dv_sm(sm3, 9, trend=True, sec=True, img=True), 420, 180, name="05_smfull_420x180")
         r = await pg.evaluate(GRID)
