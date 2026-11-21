@@ -958,7 +958,10 @@ export class Visual implements IVisual {
         const svgNS = "http://www.w3.org/2000/svg";
         const svg = document.createElementNS(svgNS, "svg");
         svg.setAttribute("width", "100%");
-        svg.setAttribute("height", String(height));
+        // 100 %: el alto lo manda la caja, que encoge con la tarjeta (2.6); con el alto fijo el dibujo se salía
+        // de la caja encogida y tapaba los secundarios.
+        svg.setAttribute("height", "100%");
+        svg.style.display = "block";
         svg.setAttribute("viewBox", `0 0 100 ${height}`);
         svg.setAttribute("preserveAspectRatio", "none");
         svg.setAttribute("aria-hidden", "true");
@@ -3115,11 +3118,16 @@ export class Visual implements IVisual {
         for (const e of els) { if (!e.dataset.fs0) { e.dataset.fs0 = String(parseFloat(e.style.fontSize) || 0); } }
         const topeValor = new Map<HTMLElement, number>();
         for (const v of valores) { topeValor.set(v, parseFloat(v.style.fontSize) || 28); }
-        const PISO = 8, MIN_F = 0.6;
+        // Tino, 21-11: "no quiero que se eliminen elementos: el cliente paga por algo que no va a ver; prefiero que se
+        // vea pequeño". Por eso el factor baja hasta 0,3 (el suelo de 8 px manda antes en casi todos los textos) y
+        // retirar es el último recurso, solo en la tarjeta única y solo si ni con todo al mínimo cabe.
+        const PISO = 8, MIN_F = 0.3;
         // En la rejilla encoge también la tarjeta, no solo la letra (Tino, 21-11: "las tarjetas se ven demasiado
         // grandes"): relleno, hueco interior y alto de la tendencia bajan con el mismo factor.
         const tarjetas = rejilla ? (Array.from(rejilla.children) as HTMLElement[]) : [];
-        const sparks = rejilla ? (Array.from(rejilla.querySelectorAll(".kpi-sparkline")) as HTMLElement[]) : [];
+        const sparks = Array.from(root.querySelectorAll(".kpi-sparkline")) as HTMLElement[];
+        // El separador de los secundarios (8 px de margen y 8 de relleno) también baja con la tarjeta.
+        const pies = rejilla ? (Array.from(rejilla.querySelectorAll(".kpi-secondary-row, .kpi-secondary-stack, .kpi-secondary-stack2")) as HTMLElement[]) : [];
         for (const sp of sparks) { if (!sp.dataset.h0) { sp.dataset.h0 = String(parseFloat(sp.style.height) || 40); } }
         if (rejilla && !rejilla.dataset.gap0) { rejilla.dataset.gap0 = String(parseFloat(rejilla.style.gap) || 12); }
         const encoge = (f: number) => {
@@ -3129,11 +3137,26 @@ export class Visual implements IVisual {
                 rejilla.style.gap = `${Math.max(Math.min(4, gap0), Math.round(gap0 * g))}px`;
             }
             for (const t of tarjetas) {
-                t.style.padding = `${Math.max(4, Math.round(10 * g))}px ${Math.max(6, Math.round(12 * g))}px`;
+                t.style.padding = `${Math.max(3, Math.round(10 * g))}px ${Math.max(6, Math.round(12 * g))}px`;
+            }
+            if (rejilla) {
+                // Interlineado más ceñido al encoger: a 8 px el "normal" de la fuente deja 3 px de aire por línea.
+                for (const e of els) { e.style.lineHeight = g < 1 ? "1.15" : ""; }
+                rejilla.querySelectorAll(".kpi-label").forEach(n => {
+                    const e = n as HTMLElement;
+                    if (e.style.marginBottom) e.style.marginBottom = `${Math.max(1, Math.round(4 * g))}px`;
+                });
+                rejilla.querySelectorAll(".kpi-variance-pill").forEach(n => {
+                    (n as HTMLElement).style.paddingTop = (n as HTMLElement).style.paddingBottom = g < 0.8 ? "0px" : "";
+                });
+            }
+            for (const pie of pies) {
+                const m = `${Math.max(2, Math.round(8 * g))}px`;
+                pie.style.marginTop = m; pie.style.paddingTop = m;
             }
             for (const sp of sparks) {
                 const h0 = parseFloat(sp.dataset.h0 || "40") || 40;
-                sp.style.height = `${Math.max(Math.min(16, h0), Math.round(h0 * g))}px`;
+                sp.style.height = `${Math.max(Math.min(10, h0), Math.round(h0 * g))}px`;
                 sp.style.marginTop = `${Math.max(2, Math.round(6 * g))}px`;
             }
             for (const e of els) {
@@ -3141,7 +3164,7 @@ export class Visual implements IVisual {
                 if (fs0 <= 0) continue;
                 let px = f >= 1 ? fs0 : Math.max(Math.min(PISO, fs0), Math.round(fs0 * f * 2) / 2);
                 const tope = topeValor.get(e);
-                if (tope !== undefined) px = Math.min(px, tope);
+                if (tope !== undefined) { px = Math.min(Math.max(px, Math.min(12, fs0)), tope); }
                 e.style.fontSize = `${px}px`;
             }
         };
@@ -3160,15 +3183,12 @@ export class Visual implements IVisual {
             return true;
         };
         if (mejor()) return;
-        // REJILLA (small multiples): lo mismo que en la tarjeta única, en todas a la vez y con el mismo tamaño para que
-        // se sigan comparando, pero sin quitar nunca el nombre ni la variación, que son lo que se compara. Si ni con
-        // solo eso entran (treinta tarjetas en un visual pequeño), se devuelve todo y hay desplazamiento.
-        const orden = rejilla
-            ? [".kpi-sparkline", ".kpi-sub-row",
-               ".kpi-secondary-row, .kpi-secondary-stack, .kpi-secondary-stack2, .kpi-secondary-col", ".kpi-status"]
-            : [".kpi-sparkline", ".kpi-sub-row",
-               ".kpi-secondary-row, .kpi-secondary-stack, .kpi-secondary-stack2, .kpi-secondary-col",
-               ".kpi-status", ".kpi-variance-pill", ".kpi-label"];
+        // REJILLA (small multiples): nunca se retira nada. Si ni con todo al mínimo entran (treinta tarjetas en un
+        // visual pequeño), se quedan al mínimo, completas, y la rejilla se desplaza.
+        if (rejilla) { encoge(MIN_F); return; }
+        const orden = [".kpi-sparkline", ".kpi-sub-row",
+                       ".kpi-secondary-row, .kpi-secondary-stack, .kpi-secondary-stack2, .kpi-secondary-col",
+                       ".kpi-status", ".kpi-variance-pill", ".kpi-label"];
         // Al ocultar se guarda el display en línea de cada elemento (la fila de prior/target lleva display: flex en
         // línea; devolverle "" la dejaba sin hueco entre "Prior" y "Target").
         const pon = (sel: string, ver: boolean) => root.querySelectorAll(sel).forEach(n => {
@@ -3191,7 +3211,6 @@ export class Visual implements IVisual {
             }
             return;
         }
-        if (rejilla) { orden.forEach(sel => pon(sel, true)); encoge(1); return; }
         encoge(MIN_F);   // solo queda el número: lo más pequeño permitido
     }
 

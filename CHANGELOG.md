@@ -3,20 +3,20 @@
 ## [2.6.0.0] — unreleased
 
 ### Changed
-- **All the text shrinks with a small card**, not just the main number. When the card is too small for everything, the
-  number, label, variance, prior/target and secondary KPIs shrink together (down to 60 % of their sizes, never below
-  8 px) before anything is hidden. Only if that is not enough are items hidden, in the usual order (trend,
-  prior/target, secondary KPIs, status, variance, label), and anything hidden earlier comes back if it fits again.
-  With room to spare, the chosen sizes are used, so saved reports look the same.
-- **Small multiples shrink to fit too:** when the cards do not fit, the text, the padding, the gaps and the trend line
-  shrink together (down to 60 %, never below 8 px), the same amount on every card so they stay comparable. If that is
-  not enough, items are hidden on every card in the same order as on a single card (trend, prior/target, secondary
-  KPIs, status), but never the name or the variance, which are what the grid compares. Only if the cards still do not
-  fit (many cards in a small visual) do they keep their size and the grid scrolls, as before.
+- **Small cards shrink instead of hiding.** When the card is too small for everything, the number, label, variance,
+  prior/target, secondary KPIs and trend line shrink together (text never below 8 px, the number never below 12 px)
+  before anything is hidden. On a single card, items are hidden only if even that is not enough, in the usual order
+  (trend, prior/target, secondary KPIs, status, variance, label), and they come back if they fit again. With room to
+  spare, the chosen sizes are used, so saved reports look the same.
+- **Small multiples never hide anything.** When the cards do not fit, text, padding, gaps, line spacing and the trend
+  line shrink by the same amount on every card, so they stay comparable and the scroll bar goes away. If the cards do
+  not fit even at the smallest size (many cards in a small visual), they stay complete at that size and the grid
+  scrolls.
 
 ### Fixed
 - In small cards, the label could be **cut off at the top** or squashed to nothing, and prior/target could overlap the
   secondary KPIs: the card centres its content, so the overflow went upwards where it was not detected.
+- When the trend line got shorter, its drawing kept the full height and spilled over the secondary KPIs.
 
 ## [2.5.0.0] — 2026-11
 

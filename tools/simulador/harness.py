@@ -178,7 +178,7 @@ async def main():
         check("200×100 automático: nada se sale y el número entero", r["fuera"] == 0 and not r["valorCortado"], str(r))
         await pg.close()
 
-        print("Small multiples: encoge para que entren todas sin desplazamiento; si ni así, como antes")
+        print("Small multiples: encoge para que entren todas sin desplazamiento y sin retirar nada")
         GRID = """() => { const g = document.querySelector('.kpi-grid'); const v = Array.from(document.querySelectorAll('.kpi-value'));
             const fs = e => parseFloat(getComputedStyle(e).fontSize);
             const ap = Array.from(document.querySelectorAll('.kpi-value, .kpi-label, .kpi-variance-pill, .kpi-sub-row'))
@@ -197,29 +197,37 @@ async def main():
                 check(f"SM {W}×{H} ({n}): entran todas encogiendo, sin scroll, mismo tamaño en todas",
                       not r["scroll"] and len(r["valores"]) == 1 and r["valores"][0] < base and r["min"] >= 8 and r["aplastados"] == 0, str(r))
             else:
-                check(f"SM {W}×{H} ({n}): no entran ni al 60 %: tamaño elegido y scroll", r["scroll"] and r["valores"] == [base], str(r))
+                check(f"SM {W}×{H} ({n}): encoge más allá del 60 % (o al mínimo con scroll), mismo tamaño, nada aplastado",
+                      len(r["valores"]) == 1 and r["valores"][0] <= 12 and r["min"] >= 8 and r["aplastados"] == 0, str(r))
             ev = await pg.evaluate("() => __ev.join('')")
             check(f"SM {W}×{H}: sin errores y eventos 1:1", not pg.__errs and ev.count("S") == ev.count("F") and "X" not in ev, f"{ev} {pg.__errs[:2]}")
             await pg.close()
 
         print("Small multiples como la captura del 21-11: tendencia y secundarios, 9 tarjetas en 3 columnas")
         sm3 = dict(fijo, smallMultiples={"columns": 3})
-        for (W, H) in ((560, 330), (560, 260)):
+        for (W, H) in ((560, 330), (700, 340)):
             pg = await page(b, dv_sm(sm3, 9, trend=True, sec=True), W, H, name=f"05_smfull_{W}x{H}")
             r = await pg.evaluate(GRID)
             vis = await pg.evaluate("""() => ({ nombres: Array.from(document.querySelectorAll('.kpi-label')).filter(e => e.offsetParent !== null).length,
                 pills: Array.from(document.querySelectorAll('.kpi-variance-pill')).filter(e => e.offsetParent !== null).length,
-                sparks: Array.from(document.querySelectorAll('.kpi-sparkline')).filter(e => e.offsetParent !== null).length })""")
+                sparks: Array.from(document.querySelectorAll('.kpi-sparkline')).filter(e => e.offsetParent !== null).length,
+                secs: Array.from(document.querySelectorAll('.kpi-grid > div')).filter(t => Array.from(t.querySelectorAll('.kpi-sec-value')).some(e => e.offsetParent !== null)).length,
+                subs: Array.from(document.querySelectorAll('.kpi-sub-row')).filter(e => e.offsetParent !== null).length })""")
             check(f"SM completo {W}×{H}: 9 tarjetas sin scroll, mismo tamaño, nada aplastado",
                   r["tarjetas"] == 9 and not r["scroll"] and len(r["valores"]) == 1 and r["min"] >= 8 and r["aplastados"] == 0, f"{r} {vis}")
-            check(f"SM completo {W}×{H}: nombre y variación en las 9", vis["nombres"] == 9 and vis["pills"] == 9, str(vis))
+            check(f"SM completo {W}×{H}: no se retira nada (nombre, variación, prior/target, tendencia y secundarios en las 9)",
+                  all(vis[k] == 9 for k in ("nombres", "pills", "sparks", "secs", "subs")), str(vis))
             ev = await pg.evaluate("() => __ev.join('')")
             check(f"SM completo {W}×{H}: sin errores", not pg.__errs and "X" not in ev, f"{ev} {pg.__errs[:2]}")
             await pg.close()
-        # 9 tarjetas en 420 px: caben 2 columnas, 5 filas en 180 px es imposible -> tamaño elegido y scroll
+        # Sin sitio ni al mínimo (5 filas en 180 px; 3 filas completas en 260 px): completas, al mínimo, con scroll
         pg = await page(b, dv_sm(sm3, 9, trend=True, sec=True), 420, 180, name="05_smfull_420x180")
         r = await pg.evaluate(GRID)
-        check("SM completo 420×180: no caben ni con lo mínimo: todo vuelve y hay scroll", r["scroll"] and r["valores"] == [19.6], str(r))
+        check("SM completo 420×180: no caben ni al mínimo: completas, al mínimo y con scroll", r["scroll"] and r["valores"] == [12] and r["min"] >= 8, str(r))
+        await pg.close()
+        pg = await page(b, dv_sm(sm3, 9, trend=True, sec=True), 560, 260, name="05_smfull_560x260")
+        r = await pg.evaluate(GRID)
+        check("SM completo 560×260: no caben ni al mínimo: completas, al mínimo y con scroll", r["scroll"] and r["valores"] == [12] and r["min"] >= 8, str(r))
         await pg.close()
 
         await b.close()
