@@ -8,6 +8,9 @@
   8 px) before anything is hidden. Only if that is not enough are items hidden, in the usual order (trend,
   prior/target, secondary KPIs, status, variance, label), and anything hidden earlier comes back if it fits again.
   With room to spare, the chosen sizes are used, so saved reports look the same.
+- **Small multiples shrink to fit too:** if every card fits without scrolling once the text is smaller (down to 60 %,
+  never below 8 px), all cards shrink by the same amount so they stay comparable and the scroll bar goes away. If even
+  that is not enough (many cards in a small visual), cards keep their size and the grid scrolls, as before.
 
 ### Fixed
 - In small cards, the label could be **cut off at the top** or squashed to nothing, and prior/target could overlap the

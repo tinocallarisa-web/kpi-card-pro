@@ -3095,8 +3095,10 @@ export class Visual implements IVisual {
             }
         }
 
-        if (root.querySelector(".kpi-grid")) return;   // la rejilla se desplaza; la tarjeta única no
-        const desborda = () => this.seSale(root);
+        const rejilla = root.querySelector(".kpi-grid") as HTMLElement | null;
+        const desborda = rejilla
+            ? () => rejilla.scrollHeight > rejilla.clientHeight + 1 || this.seSale(root)
+            : () => this.seSale(root);
         if (root.clientHeight <= 0 || !desborda()) return;   // sin caja de layout no se mide nada
         // TEXTO QUE ENCOGE CON EL VISUAL (2.6, norma de la colección): antes de retirar nada, TODO el texto baja a la
         // vez, hasta el 60 % del tamaño elegido y nunca por debajo de 8 px. Solo si ni así cabe se retira lo
@@ -3113,7 +3115,7 @@ export class Visual implements IVisual {
             for (const e of els) {
                 const fs0 = parseFloat(e.dataset.fs0 || "0") || 0;
                 if (fs0 <= 0) continue;
-                let px = Math.max(Math.min(PISO, fs0), Math.round(fs0 * f * 2) / 2);
+                let px = f >= 1 ? fs0 : Math.max(Math.min(PISO, fs0), Math.round(fs0 * f * 2) / 2);
                 const tope = topeValor.get(e);
                 if (tope !== undefined) px = Math.min(px, tope);
                 e.style.fontSize = `${px}px`;
@@ -3133,6 +3135,10 @@ export class Visual implements IVisual {
             encoge(lo);
             return true;
         };
+        // REJILLA (small multiples): si todas las tarjetas entran encogiendo el texto, mismo tamaño en todas para que
+        // se sigan comparando, se quita el desplazamiento. Si ni al 60 % entran (doce tarjetas en un visual pequeño),
+        // tamaño elegido y desplazamiento, como antes: letra diminuta y además scroll sería peor. Aquí no se retira nada.
+        if (rejilla) { if (!mejor()) encoge(1); return; }
         if (mejor()) return;
         const orden = [".kpi-sparkline", ".kpi-sub-row",
                        ".kpi-secondary-row, .kpi-secondary-stack, .kpi-secondary-stack2, .kpi-secondary-col",

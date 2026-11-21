@@ -59,6 +59,25 @@ def dv(objects=None, prior=True, target=True, sec=True):
                        "valueSources": sources}}
 
 
+REGIONES = [("North", 1_420_000, 1_310_000, 1_500_000), ("South", 980_000, 1_020_000, 1_000_000),
+            ("East", 1_260_000, 1_100_000, 1_200_000), ("West", 1_210_000, 980_000, 1_300_000),
+            ("Islands", 410_000, 395_000, 450_000), ("Andorra", 120_000, 101_000, 110_000)]
+
+
+def dv_sm(objects=None, n=4):
+    srcs = [("Net sales", "measure"), ("Net sales PY", "priorPeriod"), ("Budget", "target")]
+    sources = [{"displayName": nm, "queryName": f"Sum(S.{nm})", "roles": {r: True}, "isMeasure": True, "format": "#,0", "index": i}
+               for i, (nm, r) in enumerate(srcs)]
+    reg = {"displayName": "Region", "queryName": "S.Region", "roles": {"smallMultiples": True}, "index": len(srcs)}
+    kids = [{"level": 0, "value": nm, "identity": {"key": nm}, "values": {"0": {"value": v}, "1": {"value": py}, "2": {"value": bu}}}
+            for (nm, v, py, bu) in REGIONES[:n]]
+    return {"metadata": {"columns": sources + [reg], "objects": objects or {}},
+            "matrix": {"rows": {"root": {"children": kids}, "levels": [{"sources": [reg]}]},
+                       "columns": {"root": {"children": [{"level": 0, "levelSourceIndex": i} for i in range(len(srcs))]},
+                                   "levels": [{"sources": sources}]},
+                       "valueSources": sources}}
+
+
 def check(name, ok, detail=""):
     print(f"  {'OK   ' if ok else 'FALLO'} {name}{'  — ' + detail if detail else ''}")
     if not ok: FALLOS.append(name)
@@ -142,6 +161,30 @@ async def main():
         r = await pg.evaluate(MEDIR)
         check("200×100 automático: nada se sale y el número entero", r["fuera"] == 0 and not r["valorCortado"], str(r))
         await pg.close()
+
+        print("Small multiples: encoge para que entren todas sin desplazamiento; si ni así, como antes")
+        GRID = """() => { const g = document.querySelector('.kpi-grid'); const v = Array.from(document.querySelectorAll('.kpi-value'));
+            const fs = e => parseFloat(getComputedStyle(e).fontSize);
+            const ap = Array.from(document.querySelectorAll('.kpi-value, .kpi-label, .kpi-variance-pill, .kpi-sub-row'))
+                .filter(e => e.offsetParent !== null && e.getBoundingClientRect().height < fs(e) * 0.95).length;
+            return { tarjetas: v.length, scroll: g ? g.scrollHeight > g.clientHeight + 1 : null,
+                     valores: [...new Set(v.map(fs))], min: Math.min(...Array.from(document.querySelectorAll('.kpi-grid *'))
+                        .filter(e => e.offsetParent !== null && e.childElementCount === 0 && e.textContent.trim()).map(fs)), aplastados: ap }; }"""
+        smfijo = dict(fijo, smallMultiples={"columns": 2})
+        base = 19.6   # en la rejilla el número va al 70 % del elegido: max(16, 28 × 0,7)
+        for (W, H, n, espera) in ((520, 360, 4, "sitio"), (340, 200, 4, "encoge"), (340, 150, 6, "scroll")):
+            pg = await page(b, dv_sm(smfijo, n), W, H, name=f"04_sm_{W}x{H}_{n}")
+            r = await pg.evaluate(GRID)
+            if espera == "sitio":
+                check(f"SM {W}×{H} ({n}): con sitio, tamaños elegidos y sin scroll", r["valores"] == [base] and not r["scroll"], str(r))
+            elif espera == "encoge":
+                check(f"SM {W}×{H} ({n}): entran todas encogiendo, sin scroll, mismo tamaño en todas",
+                      not r["scroll"] and len(r["valores"]) == 1 and r["valores"][0] < base and r["min"] >= 8 and r["aplastados"] == 0, str(r))
+            else:
+                check(f"SM {W}×{H} ({n}): no entran ni al 60 %: tamaño elegido y scroll", r["scroll"] and r["valores"] == [base], str(r))
+            ev = await pg.evaluate("() => __ev.join('')")
+            check(f"SM {W}×{H}: sin errores y eventos 1:1", not pg.__errs and ev.count("S") == ev.count("F") and "X" not in ev, f"{ev} {pg.__errs[:2]}")
+            await pg.close()
 
         await b.close()
     print(f"\n{len(FALLOS)} fallos" + (": " + ", ".join(FALLOS) if FALLOS else ""))
