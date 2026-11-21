@@ -12,9 +12,10 @@
   keeping its layout exactly as designed (image, number, variance, prior/target, trend line and secondary KPIs, in the
   same places and proportions), so nothing is hidden and the scroll bar goes away. If the cards do not fit even at
   40 % (many cards in a small visual), they stay at 40 % and the grid scrolls.
-- **The card style you set is kept at any size.** With secondary KPIs, each card is laid out at a reference width
-  (300 px, or the minimum width of the right-hand column when Position is Right) and scaled into its cell, so making
-  the visual narrower no longer switches the secondary KPIs from a row to a list or drops the right-hand column.
+- **The card layout is kept at any size.** With secondary KPIs, each card is laid out at a reference width (the
+  minimum width of the right-hand column with Position Auto or Right, 300 px with Bottom) and scaled into its cell.
+  Making the visual narrower no longer moves the secondary KPIs from the right to the bottom, switches them from a row
+  to a list, or drops the right-hand column.
 
 ### Fixed
 - In small cards, the label could be **cut off at the top** or squashed to nothing, and prior/target could overlap the

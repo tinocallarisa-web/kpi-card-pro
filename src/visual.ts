@@ -2387,12 +2387,13 @@ export class Visual implements IVisual {
         // secundarios pasaban de fila a lista: otra tarjeta, no la misma más pequeña.
         // Solo con secundarios: son lo único que cambia de disposición con el ancho (fila, lista, columna). Sin ellos
         // la tarjeta es la misma a cualquier ancho y se usa el de la celda, a tamaño completo.
-        // Con Position = Right explícito, la columna derecha exige su ancho mínimo (si no, se retiraba): ese es el
-        // ancho de diseño.
+        // Con Position = Auto o Right, el ancho de diseño es el mínimo de la columna derecha: así Auto elige siempre la
+        // misma disposición (Tino, 21-11: con la tarjeta ancha iban a la derecha y al estrecharla bajaban; "si lo
+        // modifico se tiene que mantener, no cambiar los KPI de lugar"). Con Bottom basta con 300.
         const sk = this.formattingSettings.secondaryKpis;
-        const derecha = String(sk.position.value?.["value"] ?? sk.position.value ?? "auto") === "right";
+        const abajo = String(sk.position.value?.["value"] ?? sk.position.value ?? "auto") === "bottom";
         const ANCHO_DISENO = metrics.some(m => (m.secondary?.length ?? 0) > 0)
-            ? (derecha ? Math.max(300, sk.minWidth.value ?? 320) : 300) : 0;
+            ? (abajo ? 300 : Math.max(300, sk.minWidth.value ?? 320)) : 0;
         const anchoDiseno = anchoCelda > 0 ? Math.max(anchoCelda, ANCHO_DISENO) : 0;
         this.anchoDiseno = anchoDiseno > anchoCelda ? anchoDiseno : 0;   // 0: la celda basta, sin tope por ancho
         this.cellWidth = anchoDiseno;
