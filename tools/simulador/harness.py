@@ -61,18 +61,34 @@ def dv(objects=None, prior=True, target=True, sec=True):
 
 REGIONES = [("North", 1_420_000, 1_310_000, 1_500_000), ("South", 980_000, 1_020_000, 1_000_000),
             ("East", 1_260_000, 1_100_000, 1_200_000), ("West", 1_210_000, 980_000, 1_300_000),
-            ("Islands", 410_000, 395_000, 450_000), ("Andorra", 120_000, 101_000, 110_000)]
+            ("Islands", 410_000, 395_000, 450_000), ("Andorra", 120_000, 101_000, 110_000),
+            ("Centre", 760_000, 700_000, 800_000), ("Coast", 640_000, 655_000, 600_000),
+            ("Mountain", 330_000, 310_000, 300_000)]
 
 
-def dv_sm(objects=None, n=4):
+def dv_sm(objects=None, n=4, trend=False, sec=False):
+    """Small multiples por región; con trend, 12 meses por tarjeta (Pro); con sec, dos secundarios (como la
+    captura de Tino del 21-11: tendencia y Units/Margin en cada tarjeta)."""
     srcs = [("Net sales", "measure"), ("Net sales PY", "priorPeriod"), ("Budget", "target")]
+    if sec: srcs += [("Units", "secondaryKpis"), ("Margin", "secondaryKpis")]
     sources = [{"displayName": nm, "queryName": f"Sum(S.{nm})", "roles": {r: True}, "isMeasure": True, "format": "#,0", "index": i}
                for i, (nm, r) in enumerate(srcs)]
     reg = {"displayName": "Region", "queryName": "S.Region", "roles": {"smallMultiples": True}, "index": len(srcs)}
-    kids = [{"level": 0, "value": nm, "identity": {"key": nm}, "values": {"0": {"value": v}, "1": {"value": py}, "2": {"value": bu}}}
-            for (nm, v, py, bu) in REGIONES[:n]]
-    return {"metadata": {"columns": sources + [reg], "objects": objects or {}},
-            "matrix": {"rows": {"root": {"children": kids}, "levels": [{"sources": [reg]}]},
+    mes = {"displayName": "Month", "queryName": "S.Month", "roles": {"trend": True}, "index": len(srcs) + 1}
+    def vals(v, py, bu):
+        d = {"0": {"value": v}, "1": {"value": py}, "2": {"value": bu}}
+        if sec: d.update({"3": {"value": round(v / 110)}, "4": {"value": round(v * 0.31)}})
+        return d
+    kids = []
+    for (nm, v, py, bu) in REGIONES[:n]:
+        k = {"level": 0, "value": nm, "identity": {"key": nm}, "values": vals(v, py, bu)}
+        if trend:
+            k["children"] = [{"level": 1, "value": m, "identity": {"key": f"{nm}-{m}"},
+                              "values": vals(v * (0.8 + 0.02 * m), py * (0.8 + 0.02 * m), bu)} for m in range(1, 13)]
+        kids.append(k)
+    levels = [{"sources": [reg]}] + ([{"sources": [mes]}] if trend else [])
+    return {"metadata": {"columns": sources + [reg] + ([mes] if trend else []), "objects": objects or {}},
+            "matrix": {"rows": {"root": {"children": kids}, "levels": levels},
                        "columns": {"root": {"children": [{"level": 0, "levelSourceIndex": i} for i in range(len(srcs))]},
                                    "levels": [{"sources": sources}]},
                        "valueSources": sources}}
@@ -185,6 +201,26 @@ async def main():
             ev = await pg.evaluate("() => __ev.join('')")
             check(f"SM {W}×{H}: sin errores y eventos 1:1", not pg.__errs and ev.count("S") == ev.count("F") and "X" not in ev, f"{ev} {pg.__errs[:2]}")
             await pg.close()
+
+        print("Small multiples como la captura del 21-11: tendencia y secundarios, 9 tarjetas en 3 columnas")
+        sm3 = dict(fijo, smallMultiples={"columns": 3})
+        for (W, H) in ((560, 330), (560, 260)):
+            pg = await page(b, dv_sm(sm3, 9, trend=True, sec=True), W, H, name=f"05_smfull_{W}x{H}")
+            r = await pg.evaluate(GRID)
+            vis = await pg.evaluate("""() => ({ nombres: Array.from(document.querySelectorAll('.kpi-label')).filter(e => e.offsetParent !== null).length,
+                pills: Array.from(document.querySelectorAll('.kpi-variance-pill')).filter(e => e.offsetParent !== null).length,
+                sparks: Array.from(document.querySelectorAll('.kpi-sparkline')).filter(e => e.offsetParent !== null).length })""")
+            check(f"SM completo {W}×{H}: 9 tarjetas sin scroll, mismo tamaño, nada aplastado",
+                  r["tarjetas"] == 9 and not r["scroll"] and len(r["valores"]) == 1 and r["min"] >= 8 and r["aplastados"] == 0, f"{r} {vis}")
+            check(f"SM completo {W}×{H}: nombre y variación en las 9", vis["nombres"] == 9 and vis["pills"] == 9, str(vis))
+            ev = await pg.evaluate("() => __ev.join('')")
+            check(f"SM completo {W}×{H}: sin errores", not pg.__errs and "X" not in ev, f"{ev} {pg.__errs[:2]}")
+            await pg.close()
+        # 9 tarjetas en 420 px: caben 2 columnas, 5 filas en 180 px es imposible -> tamaño elegido y scroll
+        pg = await page(b, dv_sm(sm3, 9, trend=True, sec=True), 420, 180, name="05_smfull_420x180")
+        r = await pg.evaluate(GRID)
+        check("SM completo 420×180: no caben ni con lo mínimo: todo vuelve y hay scroll", r["scroll"] and r["valores"] == [19.6], str(r))
+        await pg.close()
 
         await b.close()
     print(f"\n{len(FALLOS)} fallos" + (": " + ", ".join(FALLOS) if FALLOS else ""))

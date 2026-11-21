@@ -3097,7 +3097,12 @@ export class Visual implements IVisual {
 
         const rejilla = root.querySelector(".kpi-grid") as HTMLElement | null;
         const desborda = rejilla
-            ? () => rejilla.scrollHeight > rejilla.clientHeight + 1 || this.seSale(root)
+            ? () => {
+                if (rejilla.scrollHeight > rejilla.clientHeight + 1 || this.seSale(root)) return true;
+                // El borde inferior de la última fila cortado por un píxel no da scroll, pero se ve.
+                const fondo = rejilla.getBoundingClientRect().bottom + 0.5;
+                return (Array.from(rejilla.children) as HTMLElement[]).some(t => t.getBoundingClientRect().bottom > fondo);
+            }
             : () => this.seSale(root);
         if (root.clientHeight <= 0 || !desborda()) return;   // sin caja de layout no se mide nada
         // TEXTO QUE ENCOGE CON EL VISUAL (2.6, norma de la colección): antes de retirar nada, TODO el texto baja a la
@@ -3111,7 +3116,26 @@ export class Visual implements IVisual {
         const topeValor = new Map<HTMLElement, number>();
         for (const v of valores) { topeValor.set(v, parseFloat(v.style.fontSize) || 28); }
         const PISO = 8, MIN_F = 0.6;
+        // En la rejilla encoge también la tarjeta, no solo la letra (Tino, 21-11: "las tarjetas se ven demasiado
+        // grandes"): relleno, hueco interior y alto de la tendencia bajan con el mismo factor.
+        const tarjetas = rejilla ? (Array.from(rejilla.children) as HTMLElement[]) : [];
+        const sparks = rejilla ? (Array.from(rejilla.querySelectorAll(".kpi-sparkline")) as HTMLElement[]) : [];
+        for (const sp of sparks) { if (!sp.dataset.h0) { sp.dataset.h0 = String(parseFloat(sp.style.height) || 40); } }
+        if (rejilla && !rejilla.dataset.gap0) { rejilla.dataset.gap0 = String(parseFloat(rejilla.style.gap) || 12); }
         const encoge = (f: number) => {
+            const g = Math.min(1, f);
+            if (rejilla) {
+                const gap0 = parseFloat(rejilla.dataset.gap0 || "12") || 12;
+                rejilla.style.gap = `${Math.max(Math.min(4, gap0), Math.round(gap0 * g))}px`;
+            }
+            for (const t of tarjetas) {
+                t.style.padding = `${Math.max(4, Math.round(10 * g))}px ${Math.max(6, Math.round(12 * g))}px`;
+            }
+            for (const sp of sparks) {
+                const h0 = parseFloat(sp.dataset.h0 || "40") || 40;
+                sp.style.height = `${Math.max(Math.min(16, h0), Math.round(h0 * g))}px`;
+                sp.style.marginTop = `${Math.max(2, Math.round(6 * g))}px`;
+            }
             for (const e of els) {
                 const fs0 = parseFloat(e.dataset.fs0 || "0") || 0;
                 if (fs0 <= 0) continue;
@@ -3135,14 +3159,16 @@ export class Visual implements IVisual {
             encoge(lo);
             return true;
         };
-        // REJILLA (small multiples): si todas las tarjetas entran encogiendo el texto, mismo tamaño en todas para que
-        // se sigan comparando, se quita el desplazamiento. Si ni al 60 % entran (doce tarjetas en un visual pequeño),
-        // tamaño elegido y desplazamiento, como antes: letra diminuta y además scroll sería peor. Aquí no se retira nada.
-        if (rejilla) { if (!mejor()) encoge(1); return; }
         if (mejor()) return;
-        const orden = [".kpi-sparkline", ".kpi-sub-row",
-                       ".kpi-secondary-row, .kpi-secondary-stack, .kpi-secondary-stack2, .kpi-secondary-col",
-                       ".kpi-status", ".kpi-variance-pill", ".kpi-label"];
+        // REJILLA (small multiples): lo mismo que en la tarjeta única, en todas a la vez y con el mismo tamaño para que
+        // se sigan comparando, pero sin quitar nunca el nombre ni la variación, que son lo que se compara. Si ni con
+        // solo eso entran (treinta tarjetas en un visual pequeño), se devuelve todo y hay desplazamiento.
+        const orden = rejilla
+            ? [".kpi-sparkline", ".kpi-sub-row",
+               ".kpi-secondary-row, .kpi-secondary-stack, .kpi-secondary-stack2, .kpi-secondary-col", ".kpi-status"]
+            : [".kpi-sparkline", ".kpi-sub-row",
+               ".kpi-secondary-row, .kpi-secondary-stack, .kpi-secondary-stack2, .kpi-secondary-col",
+               ".kpi-status", ".kpi-variance-pill", ".kpi-label"];
         // Al ocultar se guarda el display en línea de cada elemento (la fila de prior/target lleva display: flex en
         // línea; devolverle "" la dejaba sin hueco entre "Prior" y "Target").
         const pon = (sel: string, ver: boolean) => root.querySelectorAll(sel).forEach(n => {
@@ -3165,6 +3191,7 @@ export class Visual implements IVisual {
             }
             return;
         }
+        if (rejilla) { orden.forEach(sel => pon(sel, true)); encoge(1); return; }
         encoge(MIN_F);   // solo queda el número: lo más pequeño permitido
     }
 
