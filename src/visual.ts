@@ -222,6 +222,9 @@ export class Visual implements IVisual {
     private lastContextMenuTime: number = 0;
     private lastDataView: DataView | undefined = undefined;
     private hasRenderedData: boolean = false;
+    /** 2.6: la guía solo en un visual recién añadido — el que empezó SIN ningún campo en esta sesión. Al abrir un
+     *  informe ya montado (o volver a una página, que manda esqueletos con la matriz y sin valores) no sale. */
+    private nacioVacio: boolean = false;
     private viewport: powerbi.IViewport = { width: 0, height: 0 };
     private layoutRetries: number = 0;
 
@@ -550,6 +553,7 @@ export class Visual implements IVisual {
 
             if (!hasSources) {
                 if (!this.lastDataView) {
+                    if (!(dataView?.matrix?.columns?.levels?.length)) { this.nacioVacio = true; }
                     this.renderLandingPage();
                 } else if (this.formattingSettings) {
                     // Resize / viewport update with no new data: repaint from cache so
@@ -2287,8 +2291,9 @@ export class Visual implements IVisual {
         // Power BI's own notifications replace it, and they carry a purchase path.
         this.notifyProFeatureBlocked();
 
-        // Asistente de configuración (2.2.0.0): solo editando y con datos.
-        if (metrics.length > 0 && this.editing && !this.formatMode && s.style.guide.value
+        // Asistente de configuración (2.2.0.0): solo editando y con datos; desde 2.6 solo en un visual recién añadido.
+        const guiaPedida = (this.lastDataView?.metadata?.objects as any)?.style?.guide === true;   // encendida a mano en el panel
+        if (metrics.length > 0 && (this.nacioVacio || guiaPedida) && this.editing && !this.formatMode && s.style.guide.value
             && this.allowInter() !== false) {
             const m0 = metrics[0];
             root.appendChild(this.buildGuide(hc, this.formatMetricValue(m0.highlightValue !== null ? m0.highlightValue : m0.value, m0.formats.value)));
