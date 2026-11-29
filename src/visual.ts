@@ -13,6 +13,7 @@ import { LANDING_ICON } from "./landingIcon";
 import "./../style/landing.less";
 import { createProWatermark, renderProWatermark } from "./comun/watermark";
 import { valueFormatter } from "powerbi-visuals-utils-formattingutils";
+import { FONT_STACK, fontStack, ptToPx, TEXT_DEFAULTS } from "./comun/tipografia";
 import { VisualFormattingSettingsModel } from "./settings";
 import { I18N } from "./i18n";
 import { STRINGS } from "./strings";
@@ -1090,7 +1091,7 @@ export class Visual implements IVisual {
         guia.style.cssText = `position:absolute;top:0;bottom:0;width:1px;background:${color};opacity:0.5;display:none;pointer-events:none;z-index:2;`;
         const etq = document.createElement("div");
         etq.style.cssText = "position:absolute;top:-2px;transform:translate(-50%,-100%);padding:1px 6px;border-radius:4px;"
-            + `font:600 10px 'Segoe UI',sans-serif;white-space:nowrap;display:none;pointer-events:none;z-index:3;`
+            + `font:600 10px ${FONT_STACK};white-space:nowrap;display:none;pointer-events:none;z-index:3;`   // tipografia: cromo
             + (hc ? "background:#000000;color:#FFFFFF;border:1px solid #FFFFFF;" : "background:rgba(37,36,35,0.88);color:#FFFFFF;");
         wrapper.appendChild(guia);
         wrapper.appendChild(etq);
@@ -1346,7 +1347,7 @@ export class Visual implements IVisual {
         g.style.cssText = "position:absolute;left:8px;right:8px;bottom:8px;max-height:calc(100% - 16px);overflow:auto;"
             + `background:${hc ? this.hcBg : "#FFFFFF"};border:1px solid ${azul};border-radius:8px;`
             + "box-shadow:0 4px 16px rgba(0,0,0,0.18);padding:10px 12px;box-sizing:border-box;z-index:20;"
-            + `font:12px/1.4 'Segoe UI',sans-serif;color:${fg};text-align:left;cursor:default;`;
+            + `font:12px/1.4 ${FONT_STACK};color:${fg};text-align:left;cursor:default;`;   // tipografia: cromo
         // Los clics dentro del asistente no seleccionan tarjetas ni limpian la selección.
         g.addEventListener("click", e => e.stopPropagation());
         g.addEventListener("keydown", e => e.stopPropagation());
@@ -1359,7 +1360,7 @@ export class Visual implements IVisual {
             const b = document.createElement("button");
             b.type = "button";
             b.textContent = texto;
-            b.style.cssText = "font:600 12px 'Segoe UI',sans-serif;border-radius:4px;padding:3px 12px;cursor:pointer;"
+            b.style.cssText = `font:600 12px ${FONT_STACK};` + "border-radius:4px;padding:3px 12px;cursor:pointer;"   // tipografia: cromo
                 + (principal ? `background:${azul};color:${hc ? this.hcBg : "#FFFFFF"};border:1px solid ${azul};`
                              : `background:transparent;color:${azul};border:1px solid ${azul};`);
             b.addEventListener("click", accion);
@@ -1439,13 +1440,13 @@ export class Visual implements IVisual {
                     + `border-radius:6px;padding:6px;cursor:pointer;text-align:left;background:${val("card", "background", "#FFFFFF")};`;
                 const num = document.createElement("div");
                 num.textContent = muestra;   // el número del propio informe, no uno de ejemplo
-                num.style.cssText = `font:${val("mainValue", "bold", "true") === "false" ? 400 : 700} 15px 'Segoe UI',sans-serif;`
+                num.style.cssText = `font:${val("mainValue", "bold", "true") === "false" ? 400 : 700} 15px ${FONT_STACK};`   // tipografia: cromo
                     + `color:${val("mainValue", "color", "#252423")};`;
                 const etq = document.createElement("div");
                 const capital = nombre.charAt(0).toUpperCase() + nombre.slice(1);
                 const nombreVisible = this.t("Enum_Style_" + capital, PRO_STYLES.indexOf(nombre) >= 0 ? `${capital} (Pro)` : capital);
                 etq.textContent = nombreVisible;   // its name in capabilities already says (Pro)
-                etq.style.cssText = `font:11px 'Segoe UI',sans-serif;color:${val("label", "color", "#6B6B6B")};`;
+                etq.style.cssText = `font:11px ${FONT_STACK};color:${val("label", "color", "#6B6B6B")};`;   // tipografia: cromo
                 chip.appendChild(num); chip.appendChild(etq);
                 chip.addEventListener("click", () => {
                     this.host.persistProperties({ merge: [{ objectName: "style", selector: null as any, properties: { template: nombre } }] });
@@ -2623,23 +2624,23 @@ export class Visual implements IVisual {
             const labelAlign = isGridMode && this.previewOf("small multiples layout")
                 ? String((s.smallMultiples.titleAlign.value as any)?.value ?? "left") : "left";
             const labelFontSize = isGridMode && this.previewOf("small multiples layout")
-                ? (s.smallMultiples.titleFontSize.value ?? 11)
-                : (s.label.fontSize.value ?? 12);
+                ? ptToPx(s.smallMultiples.titleFontSize.value ?? TEXT_DEFAULTS.smTitle)
+                : ptToPx(s.label.fontSize.value ?? TEXT_DEFAULTS.calloutLabel);
             const labelColor = isGridMode && this.previewOf("small multiples layout")
                 ? (hc ? this.hcFg : (s.smallMultiples.titleColor.value?.value ?? themeMuted))
                 : (hc ? this.hcFg : (s.label.color.value?.value ?? themeMuted));
             // La fuente sigue la misma regla que el tamano y el color: en rejilla
             // manda Small Multiples, en tarjeta unica manda Label.
             const labelFont = isGridMode && this.previewOf("small multiples layout")
-                ? (s.smallMultiples.titleFontFamily.value || "Segoe UI, sans-serif")
-                : (s.label.fontFamily.value || "Segoe UI, sans-serif");
+                ? fontStack(s.smallMultiples.titleFontFamily.value)
+                : fontStack(s.label.fontFamily.value);
             const labelBold = isGridMode && this.previewOf("small multiples layout")
                 ? s.smallMultiples.titleBold.value
                 : s.label.bold.value;
             labelEl.style.cssText = `
                 font-family: ${labelFont};
                 font-weight: ${labelBold ? 700 : 400};
-                font-size: ${labelFontSize}px;
+                font-size: ${labelFontSize}px;   // tipografia: px
                 color: ${labelColor};
                 line-height: 1.3;
                 text-align: ${labelAlign};
@@ -2699,8 +2700,8 @@ export class Visual implements IVisual {
         valueEl.setAttribute("aria-label", `${metric.name}: ${formatted}`);
         this.subSelectable(valueEl, "mainValue", this.t("OO_Value", "Main value"), powerbi.visuals.SubSelectionStylesType.Text);
         const fontSize = large
-            ? (s.mainValue.fontSize.value ?? 28)
-            : Math.max(16, (s.mainValue.fontSize.value ?? 28) * 0.7);
+            ? ptToPx(s.mainValue.fontSize.value ?? TEXT_DEFAULTS.callout)
+            : Math.max(16, ptToPx(s.mainValue.fontSize.value ?? TEXT_DEFAULTS.callout) * 0.7);
         // Estado: color del valor y/o barra de acento. En alto contraste se deja el
         // color del tema y el estado se dice con texto, que es lo que no depende del color.
         const st = this.statusOf(metric, displayValue);
@@ -2709,8 +2710,8 @@ export class Visual implements IVisual {
             : (st && (stApply === "both" || stApply === "value") ? st.color
                 : ((this.previewOf("conditional formatting (fx)") ? metric.fxColor : null) ?? s.mainValue.color.value?.value ?? themeFg));
         valueEl.style.cssText = `
-            font-family: ${s.mainValue.fontFamily.value ?? "Segoe UI, sans-serif"};
-            font-size: ${fontSize}px;
+            font-family: ${fontStack(s.mainValue.fontFamily.value)};
+            font-size: ${fontSize}px;   // tipografia: px
             font-weight: ${s.mainValue.bold.value ? "700" : "400"};
             color: ${valueColor};
             line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -2741,7 +2742,7 @@ export class Visual implements IVisual {
                 const stEl = document.createElement("div");
                 stEl.className = "kpi-status";
                 stEl.textContent = st.text ? `● ${st.word} · ${st.text}` : `● ${st.word}`;
-                stEl.style.cssText = `font-family:${s.label.fontFamily.value || "'Segoe UI', sans-serif"};font-size:${large ? 11 : 10}px; font-weight:600;`
+                stEl.style.cssText = `font-family:${fontStack(s.label.fontFamily.value)};font-size:${large ? 11 : 10}px; font-weight:600;`
                     + `color:${hc ? this.hcFg : st.color};`
                     + " white-space:nowrap; overflow:hidden; text-overflow:ellipsis;";
                 cell.appendChild(stEl);
@@ -2777,8 +2778,8 @@ export class Visual implements IVisual {
             const sec = s.secondary;
             subRow.style.cssText = `
                 display: flex; flex-wrap: wrap; gap: 8px;
-                font-family: ${sec.fontFamily.value || "Segoe UI, sans-serif"};
-                font-size: ${sec.fontSize.value ?? 11}px;
+                font-family: ${fontStack(sec.fontFamily.value)};
+                font-size: ${ptToPx(sec.fontSize.value ?? TEXT_DEFAULTS.dataLabel)}px;
                 color: ${hc ? this.hcFg : (sec.color.value?.value ?? "#605E5C")};
             `;
             if (metric.priorPeriod !== null) {
@@ -2891,8 +2892,8 @@ export class Visual implements IVisual {
 
         const valColor   = hc ? this.hcFg : (s.color.value?.value ?? "#323130");
         const labColor   = hc ? this.hcFg : (s.labelColor.value?.value ?? "#605E5C");
-        const valSize    = s.valueFontSize.value ?? 16;
-        const labSize    = s.labelFontSize.value ?? 10;
+        const valSize    = ptToPx(s.valueFontSize.value ?? 12);
+        const labSize    = ptToPx(s.labelFontSize.value ?? TEXT_DEFAULTS.dataLabel);
         const enRejilla  = orient !== "bottom";
 
         items.forEach((k, i) => {
@@ -3256,7 +3257,7 @@ export class Visual implements IVisual {
         // El número crece del todo; el resto (etiqueta, variación, prior) bastante menos, como en la tarjeta nativa.
         const aplica = (f: number) => {
             const g = 1 + (f - 1) * 0.3;
-            for (const e of els) { e.style.fontSize = `${(parseFloat(e.dataset.fs0 || "0") || 0) * (e === valor ? f : g)}px`; }
+            for (const e of els) { e.style.fontSize = `${(parseFloat(e.dataset.fs0 || "0") || 0) * (e === valor ? f : g)}px`; }   // tipografia: px
         };
         const anchoTexto = (el: HTMLElement): number => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; };
         const cabe = () => !this.seSale(root) && anchoTexto(valor) <= valor.clientWidth - 0.5;
@@ -3392,10 +3393,10 @@ export class Visual implements IVisual {
         pill.style.cssText = usePill
             ? `display: inline-flex; align-items: center; background: ${color}22; color: ${color};
                border: 1px solid ${color}44; border-radius: 999px; padding: 1px 8px;
-               font-family: 'Segoe UI', sans-serif; font-size: ${s.fontSize.value ?? 12}px;
+               font-family: ${FONT_STACK}; font-size: ${ptToPx(s.fontSize.value ?? TEXT_DEFAULTS.dataLabel)}px;
                font-weight: 600; white-space: nowrap; width: fit-content; margin-top: 2px;`
             : `display: inline-flex; align-items: center; color: ${color};
-               font-family: 'Segoe UI', sans-serif; font-size: ${s.fontSize.value ?? 12}px;
+               font-family: ${FONT_STACK}; font-size: ${ptToPx(s.fontSize.value ?? TEXT_DEFAULTS.dataLabel)}px;
                font-weight: 600; white-space: nowrap; margin-top: 2px;`;
 
         return pill;

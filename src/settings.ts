@@ -10,6 +10,7 @@
 import { dataViewWildcard } from "powerbi-visuals-utils-dataviewutils";
 import powerbi from "powerbi-visuals-api";
 import { formattingSettings } from "powerbi-visuals-utils-formattingmodel";
+import { FONT_STACK, TEXT_DEFAULTS } from "./comun/tipografia";
 
 import FormattingSettingsCard = formattingSettings.SimpleCard;
 import FormattingSettingsModel = formattingSettings.Model;
@@ -53,13 +54,12 @@ class CardSettings extends FormattingSettingsCard {
 // ─── Card: Main Value ────────────────────────────────────────────────────────
 
 class MainValueSettings extends FormattingSettingsCard {
-    fontFamily = new formattingSettings.TextInput({
+    fontFamily = new formattingSettings.FontPicker({
         name: "fontFamily", displayName: "Font Family",
-        placeholder: "e.g. Segoe UI",
-        value: "Segoe UI, wf_segoe-ui_normal, helvetica, arial, sans-serif"
+        value: FONT_STACK
     });
     fontSize = new formattingSettings.NumUpDown({
-        name: "fontSize", displayName: "Font Size", value: 28,
+        name: "fontSize", displayName: "Font Size", value: TEXT_DEFAULTS.callout,
         options: { minValue: { type: powerbi.visuals.ValidatorType.Min, value: 8 }, maxValue: { type: powerbi.visuals.ValidatorType.Max, value: 72 } }
     });
     bold = new formattingSettings.ToggleSwitch({
@@ -108,17 +108,16 @@ class LabelSettings extends FormattingSettingsCard {
         name: "show", displayName: "Show", value: true
     });
     fontSize = new formattingSettings.NumUpDown({
-        name: "fontSize", displayName: "Font Size", value: 12,
+        name: "fontSize", displayName: "Font Size", value: TEXT_DEFAULTS.calloutLabel,
         options: { minValue: { type: powerbi.visuals.ValidatorType.Min, value: 8 }, maxValue: { type: powerbi.visuals.ValidatorType.Max, value: 32 } }
     });
     color = new formattingSettings.ColorPicker({
         name: "color", displayName: "Color",
         value: { value: "#6B6B6B" }
     });
-    fontFamily = new formattingSettings.TextInput({
+    fontFamily = new formattingSettings.FontPicker({
         name: "fontFamily", displayName: "Font Family",
-        placeholder: "e.g. Segoe UI",
-        value: "Segoe UI, wf_segoe-ui_normal, helvetica, arial, sans-serif"
+        value: FONT_STACK
     });
     bold = new formattingSettings.ToggleSwitch({
         name: "bold", displayName: "Bold", value: false
@@ -162,8 +161,8 @@ class VarianceSettings extends FormattingSettingsCard {
         name: "showPill", displayName: "Show as Pill (Pro)", value: true
     });
     fontSize = new formattingSettings.NumUpDown({
-        name: "fontSize", displayName: "Font Size", value: 12,
-        options: { minValue: { type: powerbi.visuals.ValidatorType.Min, value: 8 }, maxValue: { type: powerbi.visuals.ValidatorType.Max, value: 24 } }
+        name: "fontSize", displayName: "Font Size", value: TEXT_DEFAULTS.dataLabel,   // pt (2.6): 9 pt = 12 px, como antes
+        options: { minValue: { type: powerbi.visuals.ValidatorType.Min, value: 6 }, maxValue: { type: powerbi.visuals.ValidatorType.Max, value: 24 } }
     });
     name = "variance";
     displayName = "Variance";
@@ -185,17 +184,16 @@ class SmallMultiplesSettings extends FormattingSettingsCard {
         name: "showTitle", displayName: "Show Category Title", value: true
     });
     titleFontSize = new formattingSettings.NumUpDown({
-        name: "titleFontSize", displayName: "Title size", value: 11,
+        name: "titleFontSize", displayName: "Title size", value: TEXT_DEFAULTS.smTitle,
         options: { minValue: { type: powerbi.visuals.ValidatorType.Min, value: 8 }, maxValue: { type: powerbi.visuals.ValidatorType.Max, value: 20 } }
     });
     titleColor = new formattingSettings.ColorPicker({
         name: "titleColor", displayName: "Title Color",
         value: { value: "#605E5C" }
     });
-    titleFontFamily = new formattingSettings.TextInput({
+    titleFontFamily = new formattingSettings.FontPicker({
         name: "titleFontFamily", displayName: "Title Font Family",
-        placeholder: "e.g. Segoe UI",
-        value: "Segoe UI, wf_segoe-ui_normal, helvetica, arial, sans-serif"
+        value: FONT_STACK
     });
     titleBold = new formattingSettings.ToggleSwitch({
         name: "titleBold", displayName: "Bold title", value: false
@@ -216,14 +214,13 @@ class SecondarySettings extends FormattingSettingsCard {
     show = new formattingSettings.ToggleSwitch({
         name: "show", displayName: "Show", value: true
     });
-    fontFamily = new formattingSettings.TextInput({
+    fontFamily = new formattingSettings.FontPicker({
         name: "fontFamily", displayName: "Font Family",
-        placeholder: "e.g. Segoe UI",
-        value: "Segoe UI, wf_segoe-ui_normal, helvetica, arial, sans-serif"
+        value: FONT_STACK
     });
     fontSize = new formattingSettings.NumUpDown({
-        name: "fontSize", displayName: "Font Size", value: 11,
-        options: { minValue: { type: powerbi.visuals.ValidatorType.Min, value: 7 }, maxValue: { type: powerbi.visuals.ValidatorType.Max, value: 32 } }
+        name: "fontSize", displayName: "Font Size", value: TEXT_DEFAULTS.dataLabel,   // pt (2.6)
+        options: { minValue: { type: powerbi.visuals.ValidatorType.Min, value: 6 }, maxValue: { type: powerbi.visuals.ValidatorType.Max, value: 32 } }
     });
     color = new formattingSettings.ColorPicker({
         name: "color", displayName: "Color", value: { value: "#605E5C" }
@@ -313,14 +310,14 @@ class SecondaryKpisSettings extends FormattingSettingsCard {
         name: "showVariance", displayName: "Show variance", value: true
     });
     valueFontSize = new formattingSettings.NumUpDown({
-        name: "valueFontSize", displayName: "Value text size", value: 16,
+        name: "valueFontSize", displayName: "Value text size", value: 12,   // pt (2.6): 16 px, como antes
         options: {
             minValue: { type: powerbi.visuals.ValidatorType.Min, value: 7 },
             maxValue: { type: powerbi.visuals.ValidatorType.Max, value: 48 }
         }
     });
     labelFontSize = new formattingSettings.NumUpDown({
-        name: "labelFontSize", displayName: "Label text size", value: 10,
+        name: "labelFontSize", displayName: "Label text size", value: TEXT_DEFAULTS.dataLabel,
         options: {
             minValue: { type: powerbi.visuals.ValidatorType.Min, value: 6 },
             maxValue: { type: powerbi.visuals.ValidatorType.Max, value: 32 }
