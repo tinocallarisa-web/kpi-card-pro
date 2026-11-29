@@ -2310,6 +2310,7 @@ export class Visual implements IVisual {
             root.style.borderColor = marco.border;
             root.style.borderWidth = `${marco.bw}px`;
             this.cellWidth = this.viewport.width;
+            this.cellHeight = this.viewport.height;
             const cell = this.buildMetricCell(metrics[0], hc, true, themeFg, themeMuted, 0);
             // Tarjeta unica: el ancho minimo solo cuenta si hay sparkline, que es lo
             // que de verdad necesita anchura. Sin ella el valor ocupa lo que ocupa y
@@ -2449,6 +2450,7 @@ export class Visual implements IVisual {
         const anchoDiseno = anchoCelda > 0 ? Math.max(anchoCelda, ANCHO_DISENO) : 0;
         this.anchoDiseno = anchoDiseno > anchoCelda ? anchoDiseno : 0;   // 0: la celda basta, sin tope por ancho
         this.cellWidth = anchoDiseno;
+        this.cellHeight = 0;   // rejilla: la disposición no depende del alto (misma en todas las tarjetas)
         metrics.forEach((metric, idx) => {
             const s2 = this.formattingSettings;
             const palette = this.host.colorPalette;
@@ -3025,13 +3027,17 @@ export class Visual implements IVisual {
      */
     /** Width of the card being built: a narrow one always has its trend below. */
     private cellWidth = 0;
+    /** Alto de la tarjeta única (0 en la rejilla). 2.6: Auto también mira si la tarjeta es ancha y baja. */
+    private cellHeight = 0;
 
     private trendOnRight(metric: MetricData): boolean {
         if (!this.hasSparkline(metric) || this.cellWidth < 260) return false;
         const t = this.formattingSettings.trend.position;
         const modo = String((t.value as any)?.value ?? t.value ?? "bottom");
         if (modo === "right") return true;
-        return modo === "auto" && this.cellWidth >= 360;
+        if (modo !== "auto") return false;
+        // Ancha, o ancha y baja (fila de tarjetas de ~300×100): abajo no cabría y obligaría a encoger la cifra.
+        return this.cellWidth >= 360 || (this.cellHeight > 0 && this.cellWidth >= this.cellHeight * 2);
     }
 
     private mountSecondary(card: HTMLElement, cell: HTMLElement, metric: MetricData,

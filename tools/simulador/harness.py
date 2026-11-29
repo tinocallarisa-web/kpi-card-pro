@@ -156,7 +156,7 @@ async def main():
             r = await pg.evaluate(MEDIR)
             if grande is None:
                 grande = r
-                check(f"{W}×{H}: con sitio, los tamaños elegidos", r["valor"] == 28 and r["etiqueta"] == 12, str(r))
+                check(f"{W}×{H}: con sitio, los tamaños elegidos", abs(r["valor"] - 28 * 4 / 3) < 0.01 and r["etiqueta"] == 16, str(r))   # 2.6: el panel va en pt (28 pt = 37,3 px; 12 pt = 16 px)
             else:
                 check(f"{W}×{H}: nada se sale de la tarjeta, nada aplastado y el número no se corta", r["fuera"] == 0 and r["aplastados"] == 0 and r["pegados"] == 0 and not r["valorCortado"], str(r))
                 check(f"{W}×{H}: ningún texto por debajo de 8 px", (r["min"] or 99) >= 8 - 0.01, str(r))
@@ -198,15 +198,15 @@ async def main():
                         .filter(e => e.offsetParent !== null && e.childElementCount === 0 && e.textContent.trim()).map(e => fs(e) * z(e))),
                      aplastados: ap }; }"""
         smfijo = dict(fijo, smallMultiples={"columns": 2})
-        base = 19.6   # en la rejilla el número va al 70 % del elegido: max(16, 28 × 0,7)
+        base = 26.1333   # rejilla: el número al 70 % del elegido, en pt desde 2.6: 28 pt × 4/3 × 0,7
         for (W, H, n, espera) in ((520, 360, 4, "sitio"), (340, 200, 4, "encoge"), (340, 150, 6, "scroll")):
             pg = await page(b, dv_sm(smfijo, n), W, H, name=f"04_sm_{W}x{H}_{n}")
             r = await pg.evaluate(GRID)
             if espera == "sitio":
-                check(f"SM {W}×{H} ({n}): con sitio, tamaño completo y sin scroll", r["zooms"] == [1] and r["valores"] == [base] and not r["scroll"], str(r))
+                check(f"SM {W}×{H} ({n}): con sitio, tamaño completo y sin scroll", r["zooms"] == [1] and abs(r["valores"][0] - base) < 0.01 and not r["scroll"], str(r))
             elif espera == "encoge":
                 check(f"SM {W}×{H} ({n}): entran todas escaladas, sin scroll, mismo factor, misma estructura",
-                      not r["scroll"] and len(r["zooms"]) == 1 and r["zooms"][0] < 1 and r["valores"] == [base] and r["aplastados"] == 0, str(r))
+                      not r["scroll"] and len(r["zooms"]) == 1 and r["zooms"][0] < 1 and abs(r["valores"][0] - base) < 0.01 and r["aplastados"] == 0, str(r))
             else:
                 check(f"SM {W}×{H} ({n}): escala (o a la mitad con scroll), mismo factor, nada aplastado",
                       len(r["zooms"]) == 1 and (not r["scroll"] or r["zooms"] == [0.4]) and r["aplastados"] == 0, str(r))
