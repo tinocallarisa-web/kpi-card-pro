@@ -222,5 +222,6 @@
   "Enum_Style_Terrace": "Terrace (Pro)",
   "Prop_SM_TitleAlign": "Alignement du titre",
   "Enum_al_left": "Gauche",
-  "Enum_al_center": "Centre"
+  "Enum_al_center": "Centre",
+  "Warn_Rows": "Power BI n'a envoyé qu'une partie des lignes : certaines cartes ou certains points de la tendance peuvent manquer."
 }

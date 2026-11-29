@@ -86,7 +86,8 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "Status_OfPrior": "{0} der Vorperiode",
         "Status_OfTarget": "{0} des Ziels",
         "Status_Warn": "Warnung",
-        "UI_Points": "PP"
+        "UI_Points": "PP",
+        "Warn_Rows": "Power BI hat nur einen Teil der Zeilen gesendet: Einige Karten oder Trendpunkte können fehlen."
     },
     "es-ES": {
         "Aria_Trend": "Tendencia",
@@ -170,7 +171,8 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "Status_OfPrior": "{0} del anterior",
         "Status_OfTarget": "{0} del objetivo",
         "Status_Warn": "Atención",
-        "UI_Points": "p.p."
+        "UI_Points": "p.p.",
+        "Warn_Rows": "Power BI solo ha enviado parte de las filas: pueden faltar tarjetas o puntos de la tendencia."
     },
     "fr-FR": {
         "Aria_Trend": "Tendance",
@@ -254,7 +256,8 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "Status_OfPrior": "{0} de la précédente",
         "Status_OfTarget": "{0} de l'objectif",
         "Status_Warn": "Attention",
-        "UI_Points": "pts"
+        "UI_Points": "pts",
+        "Warn_Rows": "Power BI n'a envoyé qu'une partie des lignes : certaines cartes ou certains points de la tendance peuvent manquer."
     },
     "it-IT": {
         "Aria_Trend": "Tendenza",
@@ -338,7 +341,8 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "Status_OfPrior": "{0} del precedente",
         "Status_OfTarget": "{0} dell'obiettivo",
         "Status_Warn": "Attenzione",
-        "UI_Points": "p.p."
+        "UI_Points": "p.p.",
+        "Warn_Rows": "Power BI ha inviato solo una parte delle righe: potrebbero mancare alcune schede o punti della tendenza."
     },
     "ja-JP": {
         "Aria_Trend": "傾向",
@@ -423,7 +427,8 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "Status_OfPrior": "前期の {0}",
         "Status_OfTarget": "目標の {0}",
         "Status_Warn": "警告",
-        "UI_Points": "pt"
+        "UI_Points": "pt",
+        "Warn_Rows": "Power BI から一部の行しか送信されていません。一部のカードや傾向のポイントが表示されない可能性があります。"
     },
     "ko-KR": {
         "Aria_Trend": "추세",
@@ -508,7 +513,8 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "Status_OfPrior": "이전의 {0}",
         "Status_OfTarget": "목표의 {0}",
         "Status_Warn": "경고",
-        "UI_Points": "%p"
+        "UI_Points": "%p",
+        "Warn_Rows": "Power BI가 행의 일부만 보냈습니다. 일부 카드나 추세 지점이 누락될 수 있습니다."
     },
     "nl-NL": {
         "Aria_Variance": "Afwijking",
@@ -587,7 +593,8 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "Status_Good": "Op koers",
         "Status_OfPrior": "{0} van vorige",
         "Status_OfTarget": "{0} van doel",
-        "Status_Warn": "Waarschuwing"
+        "Status_Warn": "Waarschuwing",
+        "Warn_Rows": "Power BI heeft slechts een deel van de rijen verzonden: sommige kaarten of trendpunten kunnen ontbreken."
     },
     "pl-PL": {
         "Aria_Variance": "Odchylenie",
@@ -671,7 +678,8 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "Status_OfPrior": "{0} poprzedniego",
         "Status_OfTarget": "{0} celu",
         "Status_Warn": "Ostrzeżenie",
-        "UI_Points": "p.p."
+        "UI_Points": "p.p.",
+        "Warn_Rows": "Power BI przesłał tylko część wierszy: może brakować niektórych kart lub punktów trendu."
     },
     "pt-BR": {
         "Aria_Trend": "Tendência",
@@ -755,7 +763,8 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "Status_OfPrior": "{0} do anterior",
         "Status_OfTarget": "{0} da meta",
         "Status_Warn": "Alerta",
-        "UI_Points": "p.p."
+        "UI_Points": "p.p.",
+        "Warn_Rows": "O Power BI enviou apenas parte das linhas: podem faltar cartões ou pontos da tendência."
     },
     "pt-PT": {
         "Aria_Trend": "Tendência",
@@ -839,7 +848,8 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "Status_OfPrior": "{0} do anterior",
         "Status_OfTarget": "{0} da meta",
         "Status_Warn": "Alerta",
-        "UI_Points": "p.p."
+        "UI_Points": "p.p.",
+        "Warn_Rows": "O Power BI enviou apenas parte das linhas: podem faltar cartões ou pontos da tendência."
     },
     "zh-CN": {
         "Aria_Trend": "趋势",
@@ -924,6 +934,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "Status_OfPrior": "上期的 {0}",
         "Status_OfTarget": "目标的 {0}",
         "Status_Warn": "警告",
-        "UI_Points": "个百分点"
+        "UI_Points": "个百分点",
+        "Warn_Rows": "Power BI 仅发送了部分行：可能缺少某些卡片或趋势点。"
     }
 };

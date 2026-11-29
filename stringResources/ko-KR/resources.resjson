@@ -222,5 +222,6 @@
   "Enum_Style_Terrace": "Terrace (Pro)",
   "Prop_SM_TitleAlign": "제목 맞춤",
   "Enum_al_left": "왼쪽",
-  "Enum_al_center": "가운데"
+  "Enum_al_center": "가운데",
+  "Warn_Rows": "Power BI가 행의 일부만 보냈습니다. 일부 카드나 추세 지점이 누락될 수 있습니다."
 }

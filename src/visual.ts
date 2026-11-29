@@ -225,6 +225,45 @@ export class Visual implements IVisual {
     /** 2.6: la guía solo en un visual recién añadido — el que empezó SIN ningún campo en esta sesión. Al abrir un
      *  informe ya montado (o volver a una página, que manda esqueletos con la matriz y sin valores) no sale. */
     private nacioVacio: boolean = false;
+    /** 2.6: filas por bloques (window 5000). Pide el siguiente mientras Power BI diga que hay más (metadata.segment). */
+    private fetchRounds = 0;
+    private lastFetchCount = 0;
+    private truncatedAt = 0;
+
+    private cuentaFilas(dv: DataView): number {
+        let n = 0;
+        const recorre = (node: any): void => {
+            const kids = node?.children ?? [];
+            if (!kids.length) { n++; return; }
+            for (const k of kids) { if (!k.isSubtotal) { recorre(k); } }
+        };
+        recorre(dv?.matrix?.rows?.root);
+        return n;
+    }
+
+    private pedirMasFilas(options: VisualUpdateOptions, dv: DataView): boolean {
+        const op = (options as any).operationKind;
+        if (op !== 1 && op !== 2) { this.lastFetchCount = 0; this.fetchRounds = 0; }
+        this.truncatedAt = 0;
+        if (!(dv?.metadata as any)?.segment) { return false; }
+        const cargadas = this.cuentaFilas(dv);
+        if (cargadas > this.lastFetchCount && this.fetchRounds < 20 && this.allowInter() !== false) {
+            this.lastFetchCount = cargadas;
+            this.fetchRounds++;
+            if (this.host.fetchMoreData(true)) { return true; }
+        }
+        this.truncatedAt = cargadas;
+        return false;
+    }
+
+    /** Icono de aviso de la cabecera de Power BI si quedaron filas fuera. */
+    private avisoFilas(): void {
+        const host: any = this.host;
+        if (typeof host.displayWarningIcon !== "function") { return; }
+        if (this.truncatedAt) {
+            host.displayWarningIcon("KPI Card Pro", this.t("Warn_Rows", "Power BI sent only part of the rows: some cards or trend points may be missing.") + " (" + this.truncatedAt + ")");
+        } else if (typeof host.hideWarningIcon === "function") { host.hideWarningIcon(); }
+    }
     private viewport: powerbi.IViewport = { width: 0, height: 0 };
     private layoutRetries: number = 0;
 
@@ -564,6 +603,12 @@ export class Visual implements IVisual {
                 return;
             }
 
+            // Más de 5.000 filas (p. ej. 14 tarjetas con una serie diaria de un año): pedir el resto antes de pintar.
+            if (this.pedirMasFilas(options, dataView)) {
+                this.events.renderingFinished(options);
+                return;
+            }
+
             this.formattingSettings = this.formattingSettingsService.populateFormattingSettingsModel(
                 VisualFormattingSettingsModel,
                 dataView
@@ -594,6 +639,7 @@ export class Visual implements IVisual {
             this.container.setAttribute("aria-label", ariaTitle);
 
             this.render(metrics);
+            this.avisoFilas();
             if (metrics.length > 0) {
                 this.hasRenderedData = true;
                 this.requestLicenseDeferred();
