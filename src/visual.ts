@@ -3427,10 +3427,19 @@ export class Visual implements IVisual {
         const conCaja = (els: HTMLElement[]) => els.filter(e => e.clientWidth > 0);
 
         // 1. Columna derecha
+        // Tarjeta única: el número puede encoger hasta el 70 % para dejar sitio a la columna (fitToSize lo ajusta
+        // al ancho). Antes, si a tamaño completo no cabía, los secundarios bajaban y echaban a la tendencia (Tino, 30-11:
+        // "cuando estiro desaparece el gráfico").
+        const unicaTarjeta = !root.querySelector(".kpi-grid");
+        const noCabeNiEncogido = (v: HTMLElement): boolean => {
+            const r = document.createRange();
+            r.selectNodeContents(v);
+            return r.getBoundingClientRect().width * 0.7 > v.clientWidth;
+        };
         const cols = todos(".kpi-secondary-col");
         const algunaRecorta = cols.some(col => {
             const valor = col.parentElement?.querySelector(".kpi-value") as HTMLElement | null;
-            if (!!valor && valor.clientWidth > 0 && recortado(valor)) return true;
+            if (!!valor && valor.clientWidth > 0 && (unicaTarjeta ? noCabeNiEncogido(valor) : recortado(valor))) return true;
             return (Array.from(col.querySelectorAll(".kpi-sec-value")) as HTMLElement[]).some(n => recortado(n));
         });
         if (algunaRecorta) {
@@ -3458,7 +3467,7 @@ export class Visual implements IVisual {
                 // A la derecha solo se quedan si no recortan el número ni ninguno de los suyos.
                 const col = root.querySelector(".kpi-secondary-col") as HTMLElement | null;
                 const valor = root.querySelector(".kpi-value") as HTMLElement | null;
-                const malos = !col || (!!valor && recortado(valor))
+                const malos = !col || (!!valor && (unica ? noCabeNiEncogido(valor) : recortado(valor)))
                     || (Array.from(col.querySelectorAll(".kpi-sec-value")) as HTMLElement[]).some(n => recortado(n));
                 if (malos && col) {
                     // Vuelven abajo tal como estaban.
