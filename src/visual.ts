@@ -3216,7 +3216,9 @@ export class Visual implements IVisual {
         for (const n of Array.from(textos) as HTMLElement[]) {
             if (n.closest(".kpi-guide") || n.offsetParent === null) continue;   // aplastado a 0 px también cuenta
             const fs = parseFloat(getComputedStyle(n).fontSize) || 0;
-            if (n.getBoundingClientRect().height < fs * 0.95) return true;
+            // offsetHeight, no getBoundingClientRect: con la tarjeta escalada (zoom) el rectángulo se mide ya reducido y
+            // la letra no; las dos en las mismas unidades.
+            if (n.offsetHeight < fs * 0.95) return true;
         }
         return false;
     }
@@ -3255,55 +3257,24 @@ export class Visual implements IVisual {
 
         const desborda = () => this.seSale(root);
         if (root.clientHeight <= 0 || !desborda()) return;   // sin caja de layout no se mide nada
-        // TEXTO QUE ENCOGE CON EL VISUAL (2.6, norma de la colección): antes de retirar nada, TODO baja a la vez
-        // (letra, nunca por debajo de 8 px; número, nunca por debajo de 12; tendencia). Solo si ni así cabe se
-        // retira lo accesorio, uno a uno, y tras cada retirada se vuelve a buscar el tamaño más grande que entra.
-        // Idempotente: parte siempre del tamaño original (data-fs0), y el número no pasa del que le dejó el ajuste
-        // a lo ancho de arriba.
-        const els = (Array.from(root.querySelectorAll("*")) as HTMLElement[])
-            .filter(e => e.style && e.style.fontSize && !e.closest(".kpi-guide"));
-        for (const e of els) { if (!e.dataset.fs0) { e.dataset.fs0 = String(parseFloat(e.style.fontSize) || 0); } }
-        const topeValor = new Map<HTMLElement, number>();
-        for (const v of valores) { topeValor.set(v, parseFloat(v.style.fontSize) || 28); }
-        // 2.6 (Tino, 30-11): la tarjeta encoge ENTERA y en la misma proporción, como en small multiples (texto y alto
-        // de la tendencia con el mismo factor: "el gráfico no se encoge igual que en small multiples"), y solo hasta
-        // el 55 % ("todo salía diminuto" con el 30 %). Más allá se retira lo accesorio (orden de abajo).
-        const PISO = 8, MIN_F = 0.55, SPARK_MIN = 10;
-        const sparks = Array.from(root.querySelectorAll(".kpi-sparkline")) as HTMLElement[];
-        for (const sp of sparks) { if (!sp.dataset.h0) { sp.dataset.h0 = String(parseFloat(sp.style.height) || 40); } }
-        const altoSpark = (g: number) => {
-            for (const sp of sparks) {
-                const h0 = parseFloat(sp.dataset.h0 || "40") || 40;
-                sp.style.height = `${Math.max(Math.min(SPARK_MIN, h0), Math.round(h0 * g))}px`;
-                sp.style.marginTop = `${Math.max(2, Math.round(6 * g))}px`;
-            }
-        };
-        const letra = (f: number) => {
-            for (const e of els) {
-                const fs0 = parseFloat(e.dataset.fs0 || "0") || 0;
-                if (fs0 <= 0) continue;
-                let px = f >= 1 ? fs0 : Math.max(Math.min(PISO, fs0), Math.round(fs0 * f * 2) / 2);
-                const tope = topeValor.get(e);
-                if (tope !== undefined) { px = Math.min(Math.max(px, Math.min(12, fs0)), tope); }
-                e.style.fontSize = `${px}px`;
-            }
-        };
-        const busca = (aplica: (x: number) => void, min: number): void => {
-            let lo = min, hi = 1;
-            for (let i = 0; i < 7; i++) {
+        // 2.6 (Tino, 30-11: "no consigo que queden igual"): la tarjeta única encoge EXACTAMENTE como una de small
+        // multiples, con un zoom sobre toda la tarjeta (letra, tendencia, márgenes, imagen: todo en la misma
+        // proporción) y el mismo mínimo, 0,4 (escalaRejilla). Solo si ni así cabe se retira lo accesorio, uno a uno.
+        const Z_MIN = 0.4;
+        const capas = (Array.from(root.children) as HTMLElement[]).filter(c => !c.classList.contains("kpi-guide") && c.id !== "dbg-lic");
+        const zoom = (z: number) => { for (const c of capas) { c.style.zoom = z < 1 ? String(z) : ""; } };
+        const mejor = (): boolean => {
+            zoom(1);
+            if (!desborda()) return true;
+            zoom(Z_MIN);
+            if (desborda()) { zoom(1); return false; }
+            let lo = Z_MIN, hi = 1;
+            for (let i = 0; i < 8; i++) {
                 const mid = (lo + hi) / 2;
-                aplica(mid);
+                zoom(mid);
                 if (desborda()) { hi = mid; } else { lo = mid; }
             }
-            aplica(lo);
-        };
-        const ambos = (f: number) => { altoSpark(f); letra(f); };
-        const mejor = (): boolean => {
-            ambos(1);
-            if (!desborda()) return true;
-            ambos(MIN_F);
-            if (desborda()) { ambos(1); return false; }
-            busca(ambos, MIN_F);
+            zoom(Math.floor(lo * 100) / 100);
             return true;
         };
         if (mejor()) return;
@@ -3334,7 +3305,7 @@ export class Visual implements IVisual {
             this.tr(`fuera hasta ${orden[k].split(",")[0]}`);
             return;
         }
-        ambos(MIN_F);   // solo queda el número: lo más pequeño permitido
+        zoom(Z_MIN);   // solo queda el número: lo más pequeño permitido
     }
 
     /** Escala uniforme de las tarjetas de la rejilla (zoom) hasta que entran todas sin desplazamiento; mínimo 0,4. */

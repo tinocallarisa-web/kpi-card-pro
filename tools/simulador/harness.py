@@ -126,7 +126,9 @@ async def page(browser, data, W, H, name=None):
 
 MEDIR = """() => {
   const vis = e => e && e.offsetParent !== null && getComputedStyle(e).display !== 'none';
-  const fs = e => parseFloat(getComputedStyle(e).fontSize);
+  const ez = e => { let z = 1, n = e; while (n) { z *= parseFloat(n.style && n.style.zoom || 1) || 1; n = n.parentElement; } return z; };
+  const fs0 = e => parseFloat(getComputedStyle(e).fontSize);
+  const fs = e => Math.round(fs0(e) * ez(e) * 100) / 100;
   const q = s => document.querySelector(s);
   const v = q('.kpi-value'), l = q('.kpi-label'), p = q('.kpi-variance-pill');
   const textos = Array.from(document.querySelectorAll('[data-fs0], .kpi-value, .kpi-label, .kpi-variance-pill'))
@@ -134,10 +136,10 @@ MEDIR = """() => {
   const host = document.getElementById('host').getBoundingClientRect();
   const fuera = textos.filter(e => { const r = e.getBoundingClientRect(); return r.bottom > host.bottom + 1 || r.right > host.right + 1 || r.top < host.top - 1 || r.left < host.left - 1; }).length;
   const rng = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width; };
-  const aplastados = textos.filter(e => e.getBoundingClientRect().height < fs(e) * 0.95).length;
+  const aplastados = textos.filter(e => e.offsetHeight < fs0(e) * 0.95).length;
   const sr = q('.kpi-sub-row'); let pegados = 0;
   if (sr && vis(sr)) { const k = Array.from(sr.children).map(c => c.getBoundingClientRect());
-    for (let i = 1; i < k.length; i++) if (Math.abs(k[i].top - k[i-1].top) < 2 && k[i].left - k[i-1].right < 4) pegados++; }
+    for (let i = 1; i < k.length; i++) if (Math.abs(k[i].top - k[i-1].top) < 2 && k[i].left - k[i-1].right < 4 * ez(sr)) pegados++; }
   return { aplastados, pegados, valor: v && vis(v) ? fs(v) : null, valorCortado: v ? rng(v) > v.clientWidth + 0.5 : null,
            etiqueta: l && vis(l) ? fs(l) : null, variacion: p && vis(p) ? fs(p) : null,
            min: textos.length ? Math.min(...textos.map(fs)) : null, fuera,
@@ -159,7 +161,7 @@ async def main():
                 check(f"{W}×{H}: con sitio, los tamaños elegidos", abs(r["valor"] - 28 * 4 / 3) < 0.01 and r["etiqueta"] == 16, str(r))   # 2.6: el panel va en pt (28 pt = 37,3 px; 12 pt = 16 px)
             else:
                 check(f"{W}×{H}: nada se sale de la tarjeta, nada aplastado y el número no se corta", r["fuera"] == 0 and r["aplastados"] == 0 and r["pegados"] == 0 and not r["valorCortado"], str(r))
-                check(f"{W}×{H}: ningún texto por debajo de 8 px", (r["min"] or 99) >= 8 - 0.01, str(r))
+                check(f"{W}×{H}: ningún texto por debajo de 8 px × la escala mínima de la rejilla (0,4; 30-11: igual que small multiples)", (r["min"] or 99) >= 12 * 0.4 - 0.01, str(r))
                 if r["etiqueta"] is not None:
                     check(f"{W}×{H}: si la etiqueta se queda, encoge con el número (proporción ~12/28)",
                           r["valor"] is not None and abs(r["etiqueta"] / r["valor"] - 12 / 28) < 0.12 or r["etiqueta"] <= 8, str(r))
