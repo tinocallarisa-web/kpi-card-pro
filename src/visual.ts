@@ -2836,7 +2836,7 @@ export class Visual implements IVisual {
             subRow.className = "kpi-sub-row";
             const sec = s.secondary;
             subRow.style.cssText = `
-                display: flex; flex-wrap: wrap; gap: 8px;
+                display: flex; flex-wrap: wrap; gap: 0 8px; align-content: flex-start;
                 font-family: ${fontStack(sec.fontFamily.value)};
                 font-size: ${ptToPx(sec.fontSize.value ?? TEXT_DEFAULTS.dataLabel)}px;
                 color: ${hc ? this.hcFg : (sec.color.value?.value ?? "#605E5C")};
@@ -3202,7 +3202,8 @@ export class Visual implements IVisual {
     }
 
     private fitToSize(root: HTMLElement): void {
-        this.autoCrecer(root);
+        // 2.6 (Tino, 30-11, opción A): la tarjeta única ya no hace crecer la cifra para llenar la tarjeta. Mismo tamaño
+        // que en small multiples y que una tarjeta nativa al mismo pt (norma de tipografía); solo encoge si no cabe.
         const valores = Array.from(root.querySelectorAll(".kpi-value")) as HTMLElement[];
         // Ancho real del texto con un Range: scrollWidth se redondea a entero y un número que
         // se pasa por décimas de píxel salía con elipsis aunque scrollWidth == clientWidth.
@@ -3340,46 +3341,6 @@ export class Visual implements IVisual {
         aplica(Math.floor(lo * 100) / 100);
     }
 
-    /**
-     * TAMAÑO AUTOMÁTICO (2.3). Con una sola tarjeta y sin tamaño de letra elegido por el usuario, el contenido crece
-     * hasta llenar el visual, como la tarjeta nativa: antes el número se quedaba en 28 px en una esquina de un visual
-     * de 1000×500. Todos los textos crecen en la misma proporción (búsqueda binaria del factor) y nada puede
-     * desbordar ni cortar el número. Idempotente: parte siempre del tamaño original guardado en data-fs0.
-     */
-    private autoCrecer(root: HTMLElement): void {
-        if (root.querySelector(".kpi-grid")) { return; }
-        const fijado = (this.lastDataView?.metadata?.objects as any)?.mainValue?.fontSize;
-        if (fijado !== undefined) { return; }
-        const valor = root.querySelector(".kpi-value") as HTMLElement | null;
-        if (!valor || root.clientHeight <= 0) { return; }
-        // El asistente y la marca de agua no son la tarjeta: no crecen con ella.
-        const els = (Array.from(root.querySelectorAll("*")) as HTMLElement[])
-            .filter(e => e.style && e.style.fontSize && !e.closest(".kpi-guide"));
-        for (const e of els) { if (!e.dataset.fs0) { e.dataset.fs0 = String(parseFloat(e.style.fontSize) || 0); } }
-        const base = parseFloat(valor.dataset.fs0 || "28") || 28;
-        // El número crece del todo; el resto (etiqueta, variación, prior) bastante menos, como en la tarjeta nativa.
-        const aplica = (f: number) => {
-            const g = 1 + (f - 1) * 0.3;
-            for (const e of els) { e.style.fontSize = `${(parseFloat(e.dataset.fs0 || "0") || 0) * (e === valor ? f : g)}px`; }   // tipografia: px
-        };
-        const anchoTexto = (el: HTMLElement): number => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; };
-        const cabe = () => !this.seSale(root) && anchoTexto(valor) <= valor.clientWidth - 0.5;
-        // Centrado vertical con una sola tarjeta (sin tendencia, que necesita el ancho y el alto).
-        // La celda ocupa todo el alto (flex: 1), así que el centrado va en ella, no en la raíz.
-        const celda = valor.closest(".kpi-metric-cell") as HTMLElement | null;
-        if (celda) { celda.style.justifyContent = "center"; }
-        // Con tendencia, el número no pasa del 40 % del alto: la línea necesita el suyo.
-        const tope = root.querySelector(".kpi-sparkline") ? (root.clientHeight * 0.4) / (base * 1.1) : 8;
-        let lo = 1, hi = Math.max(1, Math.min(8, 220 / base, tope));
-        aplica(1);
-        if (!cabe()) { return; }
-        for (let i = 0; i < 9; i++) {
-            const mid = (lo + hi) / 2;
-            aplica(mid);
-            if (cabe()) { lo = mid; } else { hi = mid; }
-        }
-        aplica(lo * 0.97);
-    }
 
     /**
      * Rejilla: Prior y Target con la misma disposición en todas las tarjetas. Si en UNA no caben en una línea, van
