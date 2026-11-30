@@ -3257,24 +3257,47 @@ export class Visual implements IVisual {
 
         const desborda = () => this.seSale(root);
         if (root.clientHeight <= 0 || !desborda()) return;   // sin caja de layout no se mide nada
-        // 2.6 (Tino, 30-11: "no consigo que queden igual"): la tarjeta única encoge EXACTAMENTE como una de small
-        // multiples, con un zoom sobre toda la tarjeta (letra, tendencia, márgenes, imagen: todo en la misma
-        // proporción) y el mismo mínimo, 0,4 (escalaRejilla). Solo si ni así cabe se retira lo accesorio, uno a uno.
+        // 2.6 (Tino, 30-11): la tarjeta única encoge ENTERA, como una de small multiples: letra, alto de la tendencia e
+        // imagen con el mismo factor, y el mismo mínimo, 0,4 (escalaRejilla). Solo si ni así cabe se retira lo
+        // accesorio, uno a uno. No con CSS zoom: en el simulador iba, pero en Desktop medía distinto y retiraba sin
+        // encoger ("ahora no encoge, va eliminando"). Idempotente: parte siempre de los tamaños originales (data-*0).
         const Z_MIN = 0.4;
-        const capas = (Array.from(root.children) as HTMLElement[]).filter(c => !c.classList.contains("kpi-guide") && c.id !== "dbg-lic");
-        const zoom = (z: number) => { for (const c of capas) { c.style.zoom = z < 1 ? String(z) : ""; } };
+        const els = (Array.from(root.querySelectorAll("*")) as HTMLElement[])
+            .filter(e => e.style && e.style.fontSize && !e.closest(".kpi-guide"));
+        for (const e of els) { if (!e.dataset.fs0) { e.dataset.fs0 = String(parseFloat(e.style.fontSize) || 0); } }
+        const topeValor = new Map<HTMLElement, number>();
+        for (const v of valores) { topeValor.set(v, parseFloat(v.style.fontSize) || 28); }
+        const sparks = Array.from(root.querySelectorAll(".kpi-sparkline")) as HTMLElement[];
+        for (const sp of sparks) { if (!sp.dataset.h0) { sp.dataset.h0 = String(parseFloat(sp.style.height) || 40); } }
+        const imgs = (Array.from(root.querySelectorAll(".kpi-image")) as HTMLElement[]).filter(im => parseFloat(im.style.height) > 0);
+        for (const im of imgs) { if (!im.dataset.h0) { im.dataset.h0 = String(parseFloat(im.style.height)); } }
+        const reduce = (f: number) => {
+            for (const e of els) {
+                const fs0 = parseFloat(e.dataset.fs0 || "0") || 0;
+                if (fs0 <= 0) continue;
+                let px = Math.round(fs0 * f * 2) / 2;
+                const tope = topeValor.get(e);
+                if (tope !== undefined) { px = Math.min(px, tope); }
+                e.style.fontSize = `${px}px`;   // tipografia: px — escala del tamaño ya convertido de pt
+            }
+            for (const sp of sparks) {
+                sp.style.height = `${Math.max(6, Math.round((parseFloat(sp.dataset.h0 || "40") || 40) * f))}px`;
+                sp.style.marginTop = `${Math.max(2, Math.round(6 * f))}px`;
+            }
+            for (const im of imgs) { im.style.height = `${Math.max(8, Math.round((parseFloat(im.dataset.h0 || "28") || 28) * f))}px`; }
+        };
         const mejor = (): boolean => {
-            zoom(1);
+            reduce(1);
             if (!desborda()) return true;
-            zoom(Z_MIN);
-            if (desborda()) { zoom(1); return false; }
+            reduce(Z_MIN);
+            if (desborda()) { reduce(1); return false; }
             let lo = Z_MIN, hi = 1;
             for (let i = 0; i < 8; i++) {
                 const mid = (lo + hi) / 2;
-                zoom(mid);
+                reduce(mid);
                 if (desborda()) { hi = mid; } else { lo = mid; }
             }
-            zoom(Math.floor(lo * 100) / 100);
+            reduce(Math.floor(lo * 100) / 100);
             return true;
         };
         if (mejor()) return;
@@ -3305,7 +3328,7 @@ export class Visual implements IVisual {
             this.tr(`fuera hasta ${orden[k].split(",")[0]}`);
             return;
         }
-        zoom(Z_MIN);   // solo queda el número: lo más pequeño permitido
+        reduce(Z_MIN);   // solo queda el número: lo más pequeño permitido
     }
 
     /** Escala uniforme de las tarjetas de la rejilla (zoom) hasta que entran todas sin desplazamiento; mínimo 0,4. */
