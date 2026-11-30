@@ -366,6 +366,7 @@ export class Visual implements IVisual {
 
         // ── Context menu on empty space ────────────────────────────────────
         this.container.addEventListener("contextmenu", (e: MouseEvent) => {
+            if (this.formatMode) return;   // formato sobre el lienzo: el menú es de Power BI
             if (this.allowInter() === false) return;
             const now = Date.now();
             if (now - this.lastContextMenuTime < CONTEXT_MENU_DEBOUNCE) return;
@@ -1222,6 +1223,7 @@ export class Visual implements IVisual {
         if (metric.trendIds.length === data.length) {
             wrapper.style.cursor = "pointer";
             wrapper.addEventListener("click", (e: MouseEvent) => {
+                if (this.formatMode) return;   // formato sobre el lienzo: el clic tiene que llegar al subSelectionHelper (no stopPropagation)
                 if (this.allowInter() === false) return;
                 const r = wrapper.getBoundingClientRect();
                 if (r.width <= 0) return;
@@ -2720,12 +2722,14 @@ export class Visual implements IVisual {
         });
 
         cell.addEventListener("contextmenu", (e: MouseEvent) => {
+            if (this.formatMode) return;   // formato sobre el lienzo: el clic tiene que llegar al subSelectionHelper (no stopPropagation)
             if (this.allowInter() === false) return;
             e.preventDefault(); e.stopPropagation();
             this.selectionManager.showContextMenu(metric.selectionId, { x: e.clientX, y: e.clientY });
         });
 
         cell.addEventListener("click", (e: MouseEvent) => {
+            if (this.formatMode) return;   // formato sobre el lienzo: el clic tiene que llegar al subSelectionHelper (no stopPropagation)
             if (this.allowInter() === false) return;         // Allow Interactions
             e.stopPropagation();
             if (metric.selectionId) {
