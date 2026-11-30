@@ -3399,6 +3399,8 @@ export class Visual implements IVisual {
             if (sp) { sp.style.width = "100%"; sp.style.flex = ""; }
             delete cell.dataset.alTexto;
         }
+        // Y sin el margen con que tendenciaAlTexto() llevó los secundarios a la derecha: se mide sin él.
+        for (const c of Array.from(root.querySelectorAll(".kpi-secondary-col")) as HTMLElement[]) c.style.marginLeft = "";
         if (!root.querySelector(".kpi-grid")) { return; }
         for (const f of Array.from(root.querySelectorAll(".kpi-sub-row")) as HTMLElement[]) { f.style.flexDirection = ""; f.style.gap = "0 8px"; }
         const filas = (Array.from(root.querySelectorAll(".kpi-sub-row")) as HTMLElement[]).filter(f => f.clientWidth > 0);
@@ -3440,9 +3442,38 @@ export class Visual implements IVisual {
             medidas.push([cell, spark, w / z + 1]);
         }
         // En small multiples, el mismo ancho en todas: la tendencia y los secundarios quedan alineados entre tarjetas.
-        const comun = root.querySelector(".kpi-grid") ? Math.max(0, ...medidas.map(m => m[2])) : 0;
+        let comun = root.querySelector(".kpi-grid") && medidas.length ? Math.max(120, ...medidas.map(m => m[2])) : 0;
+        // Secundarios al borde derecho (Tino, 30-11, opción B: sobraba aire a la derecha) sin dejar un hueco grande en
+        // medio. Del espacio libre la tendencia toma lo que pase de HUECO_MAX, con tope de +60 % para que no crezca sola;
+        // el resto separa los secundarios, como mucho HUECO_TOPE más (tarjeta muy ancha: lo que sobre queda a la derecha).
+        // En small multiples, el mínimo común de todas las tarjetas.
+        const HUECO_MAX = 28, HUECO_TOPE = 48;
+        const columna = (cell: HTMLElement): HTMLElement | undefined => {
+            const fila = cell.parentElement;
+            const col = fila ? Array.from(fila.children).find(c => c.classList.contains("kpi-secondary-col")) as HTMLElement | undefined : undefined;
+            return col && col.offsetParent !== null ? col : undefined;
+        };
+        const libre = (cell: HTMLElement, w: number): number => {
+            const col = columna(cell);
+            if (!col) return -1;
+            col.style.marginLeft = "0px";
+            const fila = cell.parentElement as HTMLElement;
+            const gap = parseFloat(getComputedStyle(fila).columnGap) || 0;
+            return fila.clientWidth - col.offsetWidth - gap - Math.max(120, w);
+        };
+        const extra = (w: number, f: number): number => f > HUECO_MAX ? Math.min(f - HUECO_MAX, Math.max(120, w) * 0.6) : 0;
+        let libreComun = -1, exComun = 0;
+        if (comun) {
+            const fs = medidas.map(m => libre(m[0], comun)).filter(f => f >= 0);
+            if (fs.length) { libreComun = Math.min(...fs); exComun = extra(comun, libreComun); comun += exComun; }
+        }
         for (const [cell, spark, w0] of medidas) {
-            const w = comun || w0;
+            const f = comun ? libreComun : libre(cell, w0);
+            const ex = comun ? exComun : extra(w0, f);
+            const w = comun || (Math.max(120, w0) + ex);
+            const col = columna(cell);
+            // tipografia: px — separación de caja, no de letra
+            if (col && f > ex) col.style.marginLeft = `${Math.floor(Math.min(f - ex, HUECO_TOPE))}px`;
             // tipografia: px — ancho de caja, no de letra
             spark.style.width = `${Math.ceil(Math.min(cell.clientWidth, Math.max(120, w)))}px`;
             spark.style.flex = "0 0 auto";
