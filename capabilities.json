@@ -1043,7 +1043,7 @@
         },
         "minWidth": {
           "displayName": "Min width beside value (px)",
-          "description": "Below this card width the secondary KPIs move below the value (Auto) or are hidden (Right). Applies to every card in small multiples, and to a single card with a trend line.",
+          "description": "Small multiples: below this card width the secondary KPIs move below the value (Auto) or are hidden (Right). A single card places them wherever they fit.",
           "type": {
             "numeric": true
           },

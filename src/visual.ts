@@ -2336,8 +2336,10 @@ export class Visual implements IVisual {
             // y decide la medida (fitSecondaryColumns: si el número o un secundario sale recortado, se apartan).
             // El ancho mínimo del panel solo manda con Position = Right.
             const skModo = String(s.secondaryKpis.position.value?.["value"] ?? s.secondaryKpis.position.value ?? "auto");
-            const ancho = !this.hasSparkline(metrics[0]) ? 0
-                : (skModo === "auto" ? (this.viewport.width >= 240 ? 0 : this.viewport.width) : this.viewport.width);
+            // Con Right tampoco manda el ancho mínimo en la tarjeta única (Tino, 30-11: "es como si tuvieras un padding
+            // excesivo para que aparezca el secondary"): decide la medida. El mínimo queda para small multiples.
+            void skModo;
+            const ancho = !this.hasSparkline(metrics[0]) ? 0 : (this.viewport.width >= 240 ? 0 : this.viewport.width);
             this.mountSecondary(root, cell, metrics[0], hc, ancho, 16, false);
         } else {
             this.renderGrid(root, metrics, hc, themeFg, themeMuted);
