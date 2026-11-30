@@ -1110,7 +1110,7 @@ export class Visual implements IVisual {
                 const r = lineW + 1.5;
                 const dot = document.createElement("div");
                 dot.style.cssText =
-                    `position:absolute;left:${last[0]}%;top:${last[1]}px;` +
+                    `position:absolute;left:${last[0]}%;top:${(last[1] / height) * 100}%;` +   // % del alto: la caja encoge (2.6)
                     `width:${r * 2}px;height:${r * 2}px;margin:${-r}px 0 0 ${-r}px;` +
                     `border-radius:50%;background:${color};pointer-events:none;z-index:1;`;
                 wrapper.appendChild(dot);
@@ -1126,7 +1126,7 @@ export class Visual implements IVisual {
                 const m = document.createElement("div");
                 m.className = "kpi-point-selected";
                 m.style.cssText =
-                    `position:absolute;left:${p[0]}%;top:${p[1]}px;` +
+                    `position:absolute;left:${p[0]}%;top:${(p[1] / height) * 100}%;` +
                     `width:${r * 2}px;height:${r * 2}px;margin:${-r}px 0 0 ${-r}px;box-sizing:border-box;` +
                     `border-radius:50%;background:${hc ? this.hcBg : "#FFFFFF"};border:2px solid ${color};` +
                     "pointer-events:none;z-index:2;";
@@ -2317,7 +2317,12 @@ export class Visual implements IVisual {
             // el resto de la tarjeta queda libre; retirar los secundarios por un
             // numero fijo dejaba "Ventas and PdVs" en el titulo y solo Ventas dentro.
             // Lo que protege el valor principal sin trend es fitSecondaryColumns().
-            const ancho = this.hasSparkline(metrics[0]) ? this.viewport.width : 0;
+            // 2.6 (Tino, 30-11: "tarda en aparecer secondary kpis"): en Auto se prueban a la derecha desde 240 px
+            // y decide la medida (fitSecondaryColumns: si el número o un secundario sale recortado, se apartan).
+            // El ancho mínimo del panel solo manda con Position = Right.
+            const skModo = String(s.secondaryKpis.position.value?.["value"] ?? s.secondaryKpis.position.value ?? "auto");
+            const ancho = !this.hasSparkline(metrics[0]) ? 0
+                : (skModo === "auto" ? (this.viewport.width >= 240 ? 0 : this.viewport.width) : this.viewport.width);
             this.mountSecondary(root, cell, metrics[0], hc, ancho, 16, false);
         } else {
             this.renderGrid(root, metrics, hc, themeFg, themeMuted);
@@ -2355,12 +2360,13 @@ export class Visual implements IVisual {
         // En la rejilla la escala va primero: los secundarios se deciden con la tarjeta ya a su ancho de diseño.
         const rejillaRender = root.querySelector(".kpi-grid") as HTMLElement | null;
         if (rejillaRender) this.escalaRejilla(rejillaRender);
+        this.igualarSubFilas(root);
         this.fitSecondaryColumns(root);
         this.fitToSize(root);
         // Segunda pasada con el tamaño final: la barra de desplazamiento de la rejilla
         // aparece despues del primer ajuste y estrecha las tarjetas, y un numero que cabia
         // pasaba a salir recortado ("52.6…") sin que nada lo moviera a la lista.
-        requestAnimationFrame(() => { if (root.isConnected) { this.fitSecondaryColumns(root); this.fitToSize(root); } });
+        requestAnimationFrame(() => { if (root.isConnected) { this.igualarSubFilas(root); this.fitSecondaryColumns(root); this.fitToSize(root); } });
         this.dbgOverlay("render");
         // El swap de arriba vacia el contenedor, asi que la marca se reinserta aqui:
         // encenderla sobre un nodo desconectado no pinta nada.
@@ -2873,6 +2879,13 @@ export class Visual implements IVisual {
                     fila.appendChild(spark);
                     cell.appendChild(fila);
                 } else {
+                    // La tendencia va al pie y el texto arriba; el aire que sobre queda entre los dos. En la rejilla,
+                    // así está a la misma altura en todas las tarjetas (Tino, 30-11: "el gráfico tiene posicionamiento
+                    // diferente en cada card"); en la tarjeta única, la cifra ya no baja lejos del título del contenedor.
+                    const muelle = document.createElement("div");
+                    muelle.className = "kpi-muelle";
+                    muelle.style.cssText = "flex:1 1 0;min-height:0;";
+                    cell.appendChild(muelle);
                     cell.appendChild(spark);
                 }
             }
@@ -3036,8 +3049,17 @@ export class Visual implements IVisual {
         const modo = String((t.value as any)?.value ?? t.value ?? "bottom");
         if (modo === "right") return true;
         if (modo !== "auto") return false;
+        // Con KPIs secundarios el lado derecho es suyo (Tino, 30-11: la tendencia a la derecha los echaba).
+        if (this.tieneSecundarios(metric)) return false;
         // Ancha, o ancha y baja (fila de tarjetas de ~300×100): abajo no cabría y obligaría a encoger la cifra.
         return this.cellWidth >= 360 || (this.cellHeight > 0 && this.cellWidth >= this.cellHeight * 2);
+    }
+
+    /** ¿Hay KPIs secundarios que pintar en esta tarjeta? */
+    private tieneSecundarios(metric: MetricData): boolean {
+        const s = this.formattingSettings.secondaryKpis;
+        return !!s.show.value && this.previewOf("secondary KPIs")
+            && (metric.secondary || []).some(k => k.value !== null);
     }
 
     private mountSecondary(card: HTMLElement, cell: HTMLElement, metric: MetricData,
@@ -3335,6 +3357,21 @@ export class Visual implements IVisual {
         aplica(lo * 0.97);
     }
 
+    /**
+     * Rejilla: Prior y Target con la misma disposición en todas las tarjetas. Si en UNA no caben en una línea, van
+     * uno debajo de otro en todas; antes unas tarjetas tenían una línea y otras dos, y lo de debajo (la tendencia)
+     * quedaba a alturas distintas (Tino, 30-11).
+     */
+    private igualarSubFilas(root: HTMLElement): void {
+        if (!root.querySelector(".kpi-grid")) { return; }
+        const filas = (Array.from(root.querySelectorAll(".kpi-sub-row")) as HTMLElement[]).filter(f => f.clientWidth > 0);
+        const partida = filas.some(f => {
+            const k = Array.from(f.children).map(c => (c as HTMLElement).getBoundingClientRect().top);
+            return k.some(t => Math.abs(t - k[0]) > 1);
+        });
+        if (partida) { for (const f of filas) { f.style.flexDirection = "column"; f.style.gap = "0"; } }
+    }
+
     private fitSecondaryColumns(root: HTMLElement): void {
         const recortado = (el: HTMLElement) => el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1;
 
@@ -3373,7 +3410,8 @@ export class Visual implements IVisual {
         const cols = todos(".kpi-secondary-col");
         const algunaRecorta = cols.some(col => {
             const valor = col.parentElement?.querySelector(".kpi-value") as HTMLElement | null;
-            return !!valor && valor.clientWidth > 0 && recortado(valor);
+            if (!!valor && valor.clientWidth > 0 && recortado(valor)) return true;
+            return (Array.from(col.querySelectorAll(".kpi-sec-value")) as HTMLElement[]).some(n => recortado(n));
         });
         if (algunaRecorta) {
             for (const col of cols) {
