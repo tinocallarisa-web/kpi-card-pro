@@ -835,11 +835,22 @@ export class Visual implements IVisual {
             parts.push(`style.template=${tplPedida}`);
         }
 
+        // Un valor guardado IGUAL al de por defecto no es usar el Pro: Power BI deja la propiedad en el informe aunque se
+        // vuelva al valor de antes, y la vista previa se quedaba puesta (Tino, 30-11). Solo «Reset to default» la borraba.
+        const porDefecto = new VisualFormattingSettingsModel();
+        const norma = (x: unknown): string => {
+            const o = x as any;
+            const v = o && typeof o === "object" ? (o.solid?.color ?? o.value ?? JSON.stringify(o)) : o;
+            return String(v).toLowerCase();
+        };
         for (const [label, card, props] of groups) {
             let touched = false;
+            const def = (porDefecto.cards as any[]).find(c => c.name === card);
             for (const p of props) {
                 const v = objs?.[card]?.[p];
                 if (v === undefined) continue;
+                const d = def?.[p]?.value;
+                if (d !== undefined && norma(v) === norma(d)) continue;
                 touched = true;
                 // The value, not just the name: nudging Columns from 2 to 3 is a
                 // fresh attempt at the same feature. A resize changes neither.
