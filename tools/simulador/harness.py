@@ -198,7 +198,7 @@ async def main():
                         .filter(e => e.offsetParent !== null && e.childElementCount === 0 && e.textContent.trim()).map(e => fs(e) * z(e))),
                      aplastados: ap }; }"""
         smfijo = dict(fijo, smallMultiples={"columns": 2})
-        base = 26.1333   # rejilla: el número al 70 % del elegido, en pt desde 2.6: 28 pt × 4/3 × 0,7
+        base = 37.3333   # rejilla: el número al mismo tamaño que en la tarjeta única (30-11): 28 pt × 4/3
         for (W, H, n, espera) in ((520, 360, 4, "sitio"), (340, 200, 4, "encoge"), (340, 150, 6, "scroll")):
             pg = await page(b, dv_sm(smfijo, n), W, H, name=f"04_sm_{W}x{H}_{n}")
             r = await pg.evaluate(GRID)

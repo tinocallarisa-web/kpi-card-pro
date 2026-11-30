@@ -2363,10 +2363,11 @@ export class Visual implements IVisual {
         this.igualarSubFilas(root);
         this.fitSecondaryColumns(root);
         this.fitToSize(root);
+        this.tendenciaAlTexto(root);
         // Segunda pasada con el tamaño final: la barra de desplazamiento de la rejilla
         // aparece despues del primer ajuste y estrecha las tarjetas, y un numero que cabia
         // pasaba a salir recortado ("52.6…") sin que nada lo moviera a la lista.
-        requestAnimationFrame(() => { if (root.isConnected) { this.igualarSubFilas(root); this.fitSecondaryColumns(root); this.fitToSize(root); } });
+        requestAnimationFrame(() => { if (root.isConnected) { this.igualarSubFilas(root); this.fitSecondaryColumns(root); this.fitToSize(root); this.tendenciaAlTexto(root); } });
         this.dbgOverlay("render");
         // El swap de arriba vacia el contenedor, asi que la marca se reinserta aqui:
         // encenderla sobre un nodo desconectado no pinta nada.
@@ -2758,9 +2759,10 @@ export class Visual implements IVisual {
         valueEl.title = formatted;
         valueEl.setAttribute("aria-label", `${metric.name}: ${formatted}`);
         this.subSelectable(valueEl, "mainValue", this.t("OO_Value", "Main value"), powerbi.visuals.SubSelectionStylesType.Text);
-        const fontSize = large
-            ? ptToPx(s.mainValue.fontSize.value ?? TEXT_DEFAULTS.callout)
-            : Math.max(16, ptToPx(s.mainValue.fontSize.value ?? TEXT_DEFAULTS.callout) * 0.7);
+        // Mismo tamaño en la tarjeta única y en small multiples (Tino, 30-11: "compara tamaño de los small multiples y
+        // del individual"). Antes la rejilla lo bajaba al 70 %; ahora, si no cabe, escalaRejilla() reduce la tarjeta entera.
+        void large;
+        const fontSize = ptToPx(s.mainValue.fontSize.value ?? TEXT_DEFAULTS.callout);
         // Estado: color del valor y/o barra de acento. En alto contraste se deja el
         // color del tema y el estado se dice con texto, que es lo que no depende del color.
         const st = this.statusOf(metric, displayValue);
@@ -3245,16 +3247,21 @@ export class Visual implements IVisual {
         for (const e of els) { if (!e.dataset.fs0) { e.dataset.fs0 = String(parseFloat(e.style.fontSize) || 0); } }
         const topeValor = new Map<HTMLElement, number>();
         for (const v of valores) { topeValor.set(v, parseFloat(v.style.fontSize) || 28); }
-        const PISO = 8, MIN_F = 0.3;
+        // 2.6 (Tino, 30-11: "ahora necesito estirar mucho para que salga todo", todo salía diminuto): primero encoge la
+        // TENDENCIA (hasta 16 px), que es dibujo y aguanta; luego el texto, y solo hasta el 60 %. Más allá la tarjeta
+        // se ve rota: mejor retirar lo accesorio (orden de abajo) con el resto a un tamaño legible.
+        const PISO = 8, MIN_F = 0.6, SPARK_MIN = 16;
         const sparks = Array.from(root.querySelectorAll(".kpi-sparkline")) as HTMLElement[];
         for (const sp of sparks) { if (!sp.dataset.h0) { sp.dataset.h0 = String(parseFloat(sp.style.height) || 40); } }
-        const encoge = (f: number) => {
-            const g = Math.min(1, f);
+        const altoSpark = (g: number) => {
             for (const sp of sparks) {
                 const h0 = parseFloat(sp.dataset.h0 || "40") || 40;
-                sp.style.height = `${Math.max(Math.min(10, h0), Math.round(h0 * g))}px`;
-                sp.style.marginTop = `${Math.max(2, Math.round(6 * g))}px`;
+                const minimo = Math.min(SPARK_MIN, h0);
+                sp.style.height = `${Math.round(minimo + (h0 - minimo) * g)}px`;
+                sp.style.marginTop = `${g >= 1 ? 6 : 3}px`;
             }
+        };
+        const letra = (f: number) => {
             for (const e of els) {
                 const fs0 = parseFloat(e.dataset.fs0 || "0") || 0;
                 if (fs0 <= 0) continue;
@@ -3264,18 +3271,23 @@ export class Visual implements IVisual {
                 e.style.fontSize = `${px}px`;
             }
         };
-        const mejor = (): boolean => {
-            encoge(1);
-            if (!desborda()) return true;
-            encoge(MIN_F);
-            if (desborda()) { encoge(1); return false; }
-            let lo = MIN_F, hi = 1;
+        const busca = (aplica: (x: number) => void, min: number): void => {
+            let lo = min, hi = 1;
             for (let i = 0; i < 7; i++) {
                 const mid = (lo + hi) / 2;
-                encoge(mid);
+                aplica(mid);
                 if (desborda()) { hi = mid; } else { lo = mid; }
             }
-            encoge(lo);
+            aplica(lo);
+        };
+        const mejor = (): boolean => {
+            altoSpark(1); letra(1);
+            if (!desborda()) return true;
+            altoSpark(0);
+            if (!desborda()) { busca(altoSpark, 0); return true; }
+            letra(MIN_F);
+            if (desborda()) { altoSpark(1); letra(1); return false; }
+            busca(letra, MIN_F);
             return true;
         };
         if (mejor()) return;
@@ -3304,7 +3316,7 @@ export class Visual implements IVisual {
             }
             return;
         }
-        encoge(MIN_F);   // solo queda el número: lo más pequeño permitido
+        altoSpark(0); letra(MIN_F);   // solo queda el número: lo más pequeño permitido
     }
 
     /** Escala uniforme de las tarjetas de la rejilla (zoom) hasta que entran todas sin desplazamiento; mínimo 0,4. */
@@ -3348,13 +3360,67 @@ export class Visual implements IVisual {
      * quedaba a alturas distintas (Tino, 30-11).
      */
     private igualarSubFilas(root: HTMLElement): void {
+        // Cada pasada parte del ancho completo: tendenciaAlTexto() de la pasada anterior estrechó la celda.
+        for (const cell of Array.from(root.querySelectorAll(".kpi-metric-cell")) as HTMLElement[]) {
+            if (cell.dataset.alTexto !== "1") continue;
+            cell.style.flex = cell.dataset.flex0 ?? "1";
+            cell.style.width = "";
+            const sp = Array.from(cell.children).find(c => c.classList.contains("kpi-sparkline")) as HTMLElement | undefined;
+            if (sp) { sp.style.width = "100%"; sp.style.flex = ""; }
+            delete cell.dataset.alTexto;
+        }
         if (!root.querySelector(".kpi-grid")) { return; }
+        for (const f of Array.from(root.querySelectorAll(".kpi-sub-row")) as HTMLElement[]) { f.style.flexDirection = ""; f.style.gap = "0 8px"; }
         const filas = (Array.from(root.querySelectorAll(".kpi-sub-row")) as HTMLElement[]).filter(f => f.clientWidth > 0);
         const partida = filas.some(f => {
             const k = Array.from(f.children).map(c => (c as HTMLElement).getBoundingClientRect().top);
             return k.some(t => Math.abs(t - k[0]) > 1);
         });
         if (partida) { for (const f of filas) { f.style.flexDirection = "column"; f.style.gap = "0"; } }
+    }
+
+    /**
+     * La tendencia mide lo que mide el texto de la tarjeta (cifra, variación, Prior/Target), no todo el ancho: al estirar
+     * el visual crecía solo el gráfico y lo demás se quedaba quieto (Tino, 30-11: "el gráfico se tiene que mantener igual
+     * que los valores"). La celda pasa a medir su contenido y los secundarios quedan junto a ese bloque.
+     * Solo con la tendencia debajo; a la derecha (Auto en tarjeta ancha y baja) ya tiene su 45 %.
+     */
+    private tendenciaAlTexto(root: HTMLElement): void {
+        const ancho = (el: Element): number => {
+            const r = document.createRange();
+            r.selectNodeContents(el);
+            return r.getBoundingClientRect().width;
+        };
+        const medidas: Array<[HTMLElement, HTMLElement, number]> = [];
+        for (const cell of Array.from(root.querySelectorAll(".kpi-metric-cell")) as HTMLElement[]) {
+            const spark = Array.from(cell.children).find(c => c.classList.contains("kpi-sparkline")) as HTMLElement | undefined;
+            if (!spark || spark.offsetParent === null || cell.clientWidth <= 0) continue;
+            spark.style.width = "";
+            // Con la rejilla escalada (zoom) los rangos miden en px de pantalla y la caja en px de CSS: se convierte.
+            const z = cell.offsetWidth > 0 ? (cell.getBoundingClientRect().width / cell.offsetWidth) || 1 : 1;
+            let w = 0;
+            for (const c of Array.from(cell.children) as HTMLElement[]) {
+                if (c === spark || c.classList.contains("kpi-muelle") || c.offsetParent === null) continue;
+                const partes = c.classList.contains("kpi-header") || c.classList.contains("kpi-sub-row")
+                    ? Array.from(c.children).filter(h => (h as HTMLElement).offsetParent !== null) : [c];
+                const fila = c.classList.contains("kpi-sub-row") && getComputedStyle(c).flexDirection !== "column";
+                const suma = partes.reduce((t, h) => t + ancho(h), 0) + (partes.length - 1) * 8;
+                w = Math.max(w, c.classList.contains("kpi-header") || fila ? suma : Math.max(...partes.map(ancho)));
+            }
+            medidas.push([cell, spark, w / z + 1]);
+        }
+        // En small multiples, el mismo ancho en todas: la tendencia y los secundarios quedan alineados entre tarjetas.
+        const comun = root.querySelector(".kpi-grid") ? Math.max(0, ...medidas.map(m => m[2])) : 0;
+        for (const [cell, spark, w0] of medidas) {
+            const w = comun || w0;
+            // tipografia: px — ancho de caja, no de letra
+            spark.style.width = `${Math.ceil(Math.min(cell.clientWidth, Math.max(120, w)))}px`;
+            spark.style.flex = "0 0 auto";
+            if (cell.dataset.alTexto !== "1") { cell.dataset.flex0 = cell.style.flex; cell.dataset.alTexto = "1"; }
+            cell.style.flex = "0 1 auto";
+            cell.style.width = comun ? `${Math.ceil(Math.max(120, w))}px` : "max-content";
+            cell.style.maxWidth = "100%";
+        }
     }
 
     private fitSecondaryColumns(root: HTMLElement): void {
