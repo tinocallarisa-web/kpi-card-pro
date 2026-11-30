@@ -3511,7 +3511,7 @@ export class Visual implements IVisual {
         // el resto separa los secundarios, como mucho HUECO_TOPE más (tarjeta muy ancha: lo que sobre queda a la derecha).
         // En small multiples, el mínimo común de todas las tarjetas.
         const k = root.querySelector(".kpi-grid") ? 1 : this.fEscala;   // tarjeta única: los huecos encogen con ella
-        const HUECO_MAX = 6 * k, HUECO_TOPE = 24 * k;
+        const HUECO_MAX = 6 * k;
         const columna = (cell: HTMLElement): HTMLElement | undefined => {
             const fila = cell.parentElement;
             const col = fila ? Array.from(fila.children).find(c => c.classList.contains("kpi-secondary-col")) as HTMLElement | undefined : undefined;
@@ -3525,7 +3525,7 @@ export class Visual implements IVisual {
             const gap = parseFloat(getComputedStyle(fila).columnGap) || 0;
             return fila.clientWidth - col.offsetWidth - gap - Math.max(120, w);
         };
-        const extra = (w: number, f: number): number => f > HUECO_MAX ? Math.min(f - HUECO_MAX, Math.max(120, w) * 0.6) : 0;
+        const extra = (w: number, f: number): number => f > HUECO_MAX ? Math.min(f - HUECO_MAX, Math.max(120, w) * 1.0) : 0;
         let libreComun = -1, exComun = 0;
         if (comun) {
             const fs = medidas.map(m => libre(m[0], comun)).filter(f => f >= 0);
@@ -3537,7 +3537,7 @@ export class Visual implements IVisual {
             const w = comun || (Math.max(120, w0) + ex);
             const col = columna(cell);
             // tipografia: px — separación de caja, no de letra
-            if (col && f > ex) col.style.marginLeft = `${Math.floor(Math.min(f - ex, HUECO_TOPE))}px`;
+            if (col && f > ex) col.style.marginLeft = `${Math.floor(f - ex)}px`;   // siempre al borde derecho (Tino, 30-11)
             // tipografia: px — ancho de caja, no de letra
             spark.style.width = `${Math.ceil(Math.min(cell.clientWidth, Math.max(120, w)))}px`;
             spark.style.flex = "0 0 auto";
