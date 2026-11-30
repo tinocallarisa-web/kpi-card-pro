@@ -3447,7 +3447,7 @@ export class Visual implements IVisual {
         // medio. Del espacio libre la tendencia toma lo que pase de HUECO_MAX, con tope de +60 % para que no crezca sola;
         // el resto separa los secundarios, como mucho HUECO_TOPE más (tarjeta muy ancha: lo que sobre queda a la derecha).
         // En small multiples, el mínimo común de todas las tarjetas.
-        const HUECO_MAX = 28, HUECO_TOPE = 48;
+        const HUECO_MAX = 6, HUECO_TOPE = 24;
         const columna = (cell: HTMLElement): HTMLElement | undefined => {
             const fila = cell.parentElement;
             const col = fila ? Array.from(fila.children).find(c => c.classList.contains("kpi-secondary-col")) as HTMLElement | undefined : undefined;
