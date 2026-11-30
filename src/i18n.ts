@@ -505,6 +505,11 @@ export const I18N: Record<string, I18nCard> = {
                 "d": undefined,
                 "e": {}
             },
+            "fontFamily": {
+                "k": "Prop_Secondary_FontFamily",
+                "d": undefined,
+                "e": {}
+            },
             "valueFontSize": {
                 "k": "Prop_SecKpi_ValueFontSize",
                 "d": undefined,

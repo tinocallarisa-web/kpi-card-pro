@@ -309,6 +309,10 @@ class SecondaryKpisSettings extends FormattingSettingsCard {
     showVariance = new formattingSettings.ToggleSwitch({
         name: "showVariance", displayName: "Show variance", value: true
     });
+    fontFamily = new formattingSettings.FontPicker({
+        name: "fontFamily", displayName: "Font Family",
+        value: FONT_STACK
+    });
     valueFontSize = new formattingSettings.NumUpDown({
         name: "valueFontSize", displayName: "Value text size", value: 12,   // pt (2.6): 16 px, como antes
         options: {
@@ -331,7 +335,7 @@ class SecondaryKpisSettings extends FormattingSettingsCard {
     });
     name = "secondaryKpis";
     displayName = "Secondary KPIs (Pro)";
-    slices = [this.show, this.position, this.minWidth, this.showVariance,
+    slices = [this.show, this.position, this.minWidth, this.showVariance, this.fontFamily,
               this.valueFontSize, this.labelFontSize, this.color, this.labelColor];
 }
 

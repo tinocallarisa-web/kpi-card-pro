@@ -1057,6 +1057,15 @@
           },
           "displayNameKey": "Prop_SecKpi_ShowVariance"
         },
+        "fontFamily": {
+          "displayName": "Font Family",
+          "type": {
+            "formatting": {
+              "fontFamily": true
+            }
+          },
+          "displayNameKey": "Prop_Secondary_FontFamily"
+        },
         "valueFontSize": {
           "displayName": "Value text size",
           "type": {

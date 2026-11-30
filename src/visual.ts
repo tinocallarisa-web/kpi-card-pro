@@ -2955,6 +2955,7 @@ export class Visual implements IVisual {
             // debajo numero y pildora, alineados entre KPIs como la columna derecha.
             : "display:grid; grid-template-columns:minmax(0,1fr) max-content; align-items:center;"
               + " column-gap:6px; row-gap:1px;" + pie;
+        col.style.fontFamily = fontStack(s.fontFamily.value);   // 2.6: FontPicker propio (norma de tipografía)
 
         const valColor   = hc ? this.hcFg : (s.color.value?.value ?? "#323130");
         const labColor   = hc ? this.hcFg : (s.labelColor.value?.value ?? "#605E5C");
