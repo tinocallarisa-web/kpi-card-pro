@@ -3265,18 +3265,17 @@ export class Visual implements IVisual {
         for (const e of els) { if (!e.dataset.fs0) { e.dataset.fs0 = String(parseFloat(e.style.fontSize) || 0); } }
         const topeValor = new Map<HTMLElement, number>();
         for (const v of valores) { topeValor.set(v, parseFloat(v.style.fontSize) || 28); }
-        // 2.6 (Tino, 30-11: "ahora necesito estirar mucho para que salga todo", todo salía diminuto): primero encoge la
-        // TENDENCIA (hasta 16 px), que es dibujo y aguanta; luego el texto, y solo hasta el 60 %. Más allá la tarjeta
-        // se ve rota: mejor retirar lo accesorio (orden de abajo) con el resto a un tamaño legible.
-        const PISO = 8, MIN_F = 0.6, SPARK_MIN = 16;
+        // 2.6 (Tino, 30-11): la tarjeta encoge ENTERA y en la misma proporción, como en small multiples (texto y alto
+        // de la tendencia con el mismo factor: "el gráfico no se encoge igual que en small multiples"), y solo hasta
+        // el 55 % ("todo salía diminuto" con el 30 %). Más allá se retira lo accesorio (orden de abajo).
+        const PISO = 8, MIN_F = 0.55, SPARK_MIN = 10;
         const sparks = Array.from(root.querySelectorAll(".kpi-sparkline")) as HTMLElement[];
         for (const sp of sparks) { if (!sp.dataset.h0) { sp.dataset.h0 = String(parseFloat(sp.style.height) || 40); } }
         const altoSpark = (g: number) => {
             for (const sp of sparks) {
                 const h0 = parseFloat(sp.dataset.h0 || "40") || 40;
-                const minimo = Math.min(SPARK_MIN, h0);
-                sp.style.height = `${Math.round(minimo + (h0 - minimo) * g)}px`;
-                sp.style.marginTop = `${g >= 1 ? 6 : 3}px`;
+                sp.style.height = `${Math.max(Math.min(SPARK_MIN, h0), Math.round(h0 * g))}px`;
+                sp.style.marginTop = `${Math.max(2, Math.round(6 * g))}px`;
             }
         };
         const letra = (f: number) => {
@@ -3298,14 +3297,13 @@ export class Visual implements IVisual {
             }
             aplica(lo);
         };
+        const ambos = (f: number) => { altoSpark(f); letra(f); };
         const mejor = (): boolean => {
-            altoSpark(1); letra(1);
+            ambos(1);
             if (!desborda()) return true;
-            altoSpark(0);
-            if (!desborda()) { busca(altoSpark, 0); return true; }
-            letra(MIN_F);
-            if (desborda()) { altoSpark(1); letra(1); return false; }
-            busca(letra, MIN_F);
+            ambos(MIN_F);
+            if (desborda()) { ambos(1); return false; }
+            busca(ambos, MIN_F);
             return true;
         };
         if (mejor()) return;
@@ -3336,7 +3334,7 @@ export class Visual implements IVisual {
             this.tr(`fuera hasta ${orden[k].split(",")[0]}`);
             return;
         }
-        altoSpark(0); letra(MIN_F);   // solo queda el número: lo más pequeño permitido
+        ambos(MIN_F);   // solo queda el número: lo más pequeño permitido
     }
 
     /** Escala uniforme de las tarjetas de la rejilla (zoom) hasta que entran todas sin desplazamiento; mínimo 0,4. */
