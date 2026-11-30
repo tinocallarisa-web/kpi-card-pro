@@ -446,8 +446,11 @@ export class Visual implements IVisual {
         const p: any = this.host.colorPalette;
         const bg = p.background?.value ?? "#FFFFFF";
         const fg = p.foreground?.value ?? "#252423";
-        const soft = p.foregroundNeutralSecondary?.value ?? "#6B6B6B";
         const lum = luminance(bg);
+        let soft = p.foregroundNeutralSecondary?.value ?? "#6B6B6B";
+        // Tema oscuro sin «texto secundario» propio: el gris por defecto quedaba casi negro sobre el fondo (Tino, 30-11).
+        const lumSoft = luminance(soft);
+        if (lum !== null && lum < 0.18 && lumSoft !== null && lumSoft < 0.3) { soft = towardWhite(bg, 0.6); }
         const border = lum !== null && lum < 0.18 ? towardWhite(bg, 0.25) : "#E0E0E0";
         const trend = p.getColor?.("kpi-trend")?.value ?? "#0078D4";
         return [["card", "background", bg], ["card", "borderColor", border], ["mainValue", "color", fg],
@@ -474,6 +477,12 @@ export class Visual implements IVisual {
         const derivados: [string, string, unknown][] = [];
         if (valorSec !== undefined) derivados.push(["secondaryKpis", "color", valorSec]);
         if (etiquetaSec !== undefined) derivados.push(["secondaryKpis", "labelColor", etiquetaSec]);
+        // El título de cada tarjeta en small multiples lee como la etiqueta: Midnight no lo fijaba y salía gris oscuro
+        // sobre su fondo azul noche (Tino, 30-11: «en los temas oscuros el título sale en negro»).
+        const etiqueta = deLista("label", "color");
+        if (deLista("smallMultiplesLayout", "titleColor") === undefined && etiqueta !== undefined) {
+            derivados.push(["smallMultiplesLayout", "titleColor", etiqueta]);
+        }
         for (const [cardName, prop, val] of list.concat(derivados)) {
             if (objects?.[cardName]?.[prop] !== undefined) { continue; }
             const card = cards.find(c => c.name === cardName);
@@ -2787,10 +2796,11 @@ export class Visual implements IVisual {
             const labelBold = isGridMode && this.previewOf("small multiples layout")
                 ? s.smallMultiples.titleBold.value
                 : s.label.bold.value;
+            // tipografia: px (fuera del texto CSS: un // dentro anulaba color, 30-11)
             labelEl.style.cssText = `
                 font-family: ${labelFont};
                 font-weight: ${labelBold ? 700 : 400};
-                font-size: ${labelFontSize}px;   // tipografia: px
+                font-size: ${labelFontSize}px;
                 color: ${labelColor};
                 line-height: 1.3;
                 text-align: ${labelAlign};
@@ -2861,9 +2871,10 @@ export class Visual implements IVisual {
         const valueColor = hc ? this.hcFg
             : (st && (stApply === "both" || stApply === "value") ? st.color
                 : ((this.previewOf("conditional formatting (fx)") ? metric.fxColor : null) ?? s.mainValue.color.value?.value ?? themeFg));
+        // tipografia: px (fuera del texto CSS: un // dentro anulaba font-weight, 30-11)
         valueEl.style.cssText = `
             font-family: ${fontStack(s.mainValue.fontFamily.value)};
-            font-size: ${fontSize}px;   // tipografia: px
+            font-size: ${fontSize}px;
             font-weight: ${s.mainValue.bold.value ? "700" : "400"};
             color: ${valueColor};
             line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;

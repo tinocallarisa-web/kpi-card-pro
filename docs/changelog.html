@@ -56,6 +56,7 @@
       <li><strong>The Pro preview watermark stayed after undoing a change.</strong> Setting a Pro option under <em>Card</em> (border width, radius, padding, shadow) and putting it back to its default kept the watermark until <em>Reset to default</em>. A value equal to the default no longer counts as using Pro.</li>
       <li><strong>Large grids could still lose rows.</strong> Above 5,000 rows (for example 14 cards with a daily trend over two years) the visual now asks Power BI for the rest, about 100,000 rows in all. If Power BI still holds some back, the visual's header shows Power BI's warning icon instead of silently drawing incomplete cards.</li>
       <li><strong>The setup guide appeared on every card of a report already built.</strong> It now opens only on a visual you have just added, or when you turn it on under <em>Style template → Setup guide</em>; that switch now shows whether the guide is on (in a report already built it used to read On while doing nothing).</li>
+      <li><strong>Card titles in a grid were dark on Midnight,</strong> whose dark background left them unreadable; they now take the style's label colour. With a dark report theme that defines no secondary text colour, labels now use a light grey.</li>
       <li>In small cards the label could be cut off at the top, prior/target could overlap the Secondary KPIs, the trend line could spill over them, and the end dot of the trend could fall off the line.</li>
     </ul>
       <h4><span class="tag tag-chg">Changed</span></h4>

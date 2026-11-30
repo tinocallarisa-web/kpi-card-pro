@@ -20,6 +20,8 @@
 - **The setup guide appeared on every card of a report already built.** It now opens only on a visual you have just
   added, or when you turn it on under *Style template → Setup guide*; that switch now shows whether the guide is on
   (in a report already built it used to read On while doing nothing).
+- **Card titles in a grid were dark on Midnight,** whose dark background left them unreadable; they now take the
+  style's label colour. With a dark report theme that defines no secondary text colour, labels now use a light grey.
 - In small cards the label could be cut off at the top, prior/target could overlap the Secondary KPIs, the trend line
   could spill over them, and the end dot of the trend could fall off the line.
 
