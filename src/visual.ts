@@ -2956,6 +2956,9 @@ export class Visual implements IVisual {
             : "display:grid; grid-template-columns:minmax(0,1fr) max-content; align-items:center;"
               + " column-gap:6px; row-gap:1px;" + pie;
         col.style.fontFamily = fontStack(s.fontFamily.value);   // 2.6: FontPicker propio (norma de tipografía)
+        // Una fuente con el peso en el nombre (Segoe UI Light, Semibold…) manda su peso: con 600 Windows la cambiaba por
+        // Segoe UI Semibold y el número no seguía la fuente elegida (Tino, 30-11).
+        const pesoValor = /light|semilight|semibold|bold|black|thin/i.test(String(s.fontFamily.value ?? "").split(",")[0]) ? 400 : 600;
 
         const valColor   = hc ? this.hcFg : (s.color.value?.value ?? "#323130");
         const labColor   = hc ? this.hcFg : (s.labelColor.value?.value ?? "#605E5C");
@@ -2988,7 +2991,7 @@ export class Visual implements IVisual {
             const val = document.createElement("div");
             val.className = "kpi-sec-value";
             val.textContent = this.formatMetricValue(k.value, k.format);
-            val.style.cssText = `font-size:${valSize}px; font-weight:600; color:${valColor};`
+            val.style.cssText = `font-size:${valSize}px; font-weight:${pesoValor}; color:${valColor};`
                               + " white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"
                               + (enRejilla ? " justify-self:end; text-align:right;" : "");
             lineaValor.appendChild(val);
