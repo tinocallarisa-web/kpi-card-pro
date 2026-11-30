@@ -1361,7 +1361,7 @@ export class Visual implements IVisual {
     private getSubSelectionShortcuts(subs: powerbi.visuals.CustomVisualSubSelection[]): powerbi.visuals.VisualSubSelectionShortcuts | undefined {
         const name = subs[0]?.customVisualObjects[0]?.objectName;
         const id = (objectName: string, propertyName: string) => ({ objectName, propertyName });
-        const nav = (card: string, label: string) => ({ type: powerbi.visuals.VisualShortcutType.Navigate, destinationInfo: { cardUid: card + "-card" }, label });
+        const nav = (card: string, label: string) => ({ type: powerbi.visuals.VisualShortcutType.Navigate, destinationInfo: { cardUid: "Visual-" + card + "-card" }, label });
         const reset = (ids: { objectName: string; propertyName: string }[]) => ({ type: powerbi.visuals.VisualShortcutType.Reset, relatedResetFormattingIds: ids });
         switch (name) {
             case "mainValue":
