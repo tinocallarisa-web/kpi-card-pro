@@ -1335,6 +1335,19 @@ export class Visual implements IVisual {
                 return { type: powerbi.visuals.SubSelectionStylesType.Text, fontSize: ref("variance", "fontSize", this.t("OO_Size", "Size")) } as any;
             case "trend":
                 return { type: powerbi.visuals.SubSelectionStylesType.Shape, fill: ref("trend", "color", this.t("OO_Color", "Color")) } as any;
+            case "secondary":
+                return { type: powerbi.visuals.SubSelectionStylesType.Text,
+                    fontFamily: ref("secondary", "fontFamily", this.t("OO_Font", "Font")),
+                    fontSize: ref("secondary", "fontSize", this.t("OO_Size", "Size")),
+                    fontColor: ref("secondary", "color", this.t("OO_Color", "Color")) } as any;
+            case "secondaryKpis":
+                return { type: powerbi.visuals.SubSelectionStylesType.Text,
+                    fontFamily: ref("secondaryKpis", "fontFamily", this.t("OO_Font", "Font")),
+                    fontSize: ref("secondaryKpis", "valueFontSize", this.t("OO_Size", "Size")),
+                    fontColor: ref("secondaryKpis", "color", this.t("OO_Color", "Color")) } as any;
+            case "image":
+            case "status":
+                return { type: powerbi.visuals.SubSelectionStylesType.None } as any;
             case "card":
                 return { type: powerbi.visuals.SubSelectionStylesType.Shape,
                     fill: ref("card", "background", this.t("OO_Background", "Background")),
@@ -1346,7 +1359,7 @@ export class Visual implements IVisual {
     private getSubSelectionShortcuts(subs: powerbi.visuals.CustomVisualSubSelection[]): powerbi.visuals.VisualSubSelectionShortcuts | undefined {
         const name = subs[0]?.customVisualObjects[0]?.objectName;
         const id = (objectName: string, propertyName: string) => ({ objectName, propertyName });
-        const nav = (card: string, label: string) => ({ type: powerbi.visuals.VisualShortcutType.Navigate, destinationInfo: { cardUid: "Visual-" + card + "-card" }, label });
+        const nav = (card: string, label: string) => ({ type: powerbi.visuals.VisualShortcutType.Navigate, destinationInfo: { cardUid: card + "-card" }, label });
         const reset = (ids: { objectName: string; propertyName: string }[]) => ({ type: powerbi.visuals.VisualShortcutType.Reset, relatedResetFormattingIds: ids });
         switch (name) {
             case "mainValue":
@@ -1370,6 +1383,34 @@ export class Visual implements IVisual {
                     { type: powerbi.visuals.VisualShortcutType.Toggle, ...id("variance", "invertColors"), label: this.t("OO_Invert", "Lower is better") },
                     { type: powerbi.visuals.VisualShortcutType.Divider },
                     nav("variance", this.t("OO_More", "More options")),
+                ] as any;
+            case "secondary":
+                return [
+                    { type: powerbi.visuals.VisualShortcutType.Toggle, ...id("secondary", "show"), label: this.t("Prop_Secondary_Show", "Show") },
+                    { type: powerbi.visuals.VisualShortcutType.Divider },
+                    reset([id("secondary", "fontFamily"), id("secondary", "fontSize"), id("secondary", "color")]),
+                    nav("secondary", this.t("OO_More", "More options")),
+                ] as any;
+            case "secondaryKpis":
+                return [
+                    { type: powerbi.visuals.VisualShortcutType.Picker, ...id("secondaryKpis", "position"), label: this.t("Prop_SecKpi_Position", "Position") },
+                    { type: powerbi.visuals.VisualShortcutType.Toggle, ...id("secondaryKpis", "showVariance"), label: this.t("Prop_SecKpi_ShowVariance", "Show variance") },
+                    { type: powerbi.visuals.VisualShortcutType.Divider },
+                    reset([id("secondaryKpis", "fontFamily"), id("secondaryKpis", "valueFontSize"), id("secondaryKpis", "labelFontSize"),
+                           id("secondaryKpis", "color"), id("secondaryKpis", "labelColor")]),
+                    nav("secondaryKpis", this.t("OO_More", "More options")),
+                ] as any;
+            case "image":
+                return [
+                    { type: powerbi.visuals.VisualShortcutType.Toggle, ...id("image", "show"), label: this.t("Prop_Image_Show", "Show") },
+                    { type: powerbi.visuals.VisualShortcutType.Divider },
+                    nav("image", this.t("OO_More", "More options")),
+                ] as any;
+            case "status":
+                return [
+                    { type: powerbi.visuals.VisualShortcutType.Toggle, ...id("status", "showText"), label: this.t("Prop_Status_ShowText", "Show status text") },
+                    { type: powerbi.visuals.VisualShortcutType.Divider },
+                    nav("status", this.t("OO_More", "More options")),
                 ] as any;
             case "trend":
                 return [
@@ -2748,6 +2789,7 @@ export class Visual implements IVisual {
             img.src = imgSrc;
             img.alt = "";
             img.className = "kpi-image";
+            this.subSelectable(img, "image", this.t("Object_Image", "Image"), powerbi.visuals.SubSelectionStylesType.None);
             img.setAttribute("aria-hidden", "true");
             img.style.cssText =
                 `height:${h}px;width:auto;max-width:45%;object-fit:contain;` +
@@ -2827,6 +2869,7 @@ export class Visual implements IVisual {
             if (s.status.showText.value) {
                 const stEl = document.createElement("div");
                 stEl.className = "kpi-status";
+                this.subSelectable(stEl, "status", this.t("Object_Status", "Status"), powerbi.visuals.SubSelectionStylesType.None);
                 stEl.textContent = st.text ? `● ${st.word} · ${st.text}` : `● ${st.word}`;
                 stEl.style.cssText = `font-family:${fontStack(s.label.fontFamily.value)};font-size:${large ? 11 : 10}px; font-weight:600;`
                     + `color:${hc ? this.hcFg : st.color};`
@@ -2861,6 +2904,7 @@ export class Visual implements IVisual {
         if (s.secondary.show.value && (metric.priorPeriod !== null || metric.target !== null)) {
             const subRow = document.createElement("div");
             subRow.className = "kpi-sub-row";
+            this.subSelectable(subRow, "secondary", this.t("Object_Secondary", "Prior & Target"), powerbi.visuals.SubSelectionStylesType.Text);
             const sec = s.secondary;
             subRow.style.cssText = `
                 display: flex; flex-wrap: wrap; gap: 0 8px; align-content: flex-start;
@@ -2960,6 +3004,7 @@ export class Visual implements IVisual {
                       : orient === "bottom" ? "kpi-secondary-row"
                       : orient === "stack" ? "kpi-secondary-stack" : "kpi-secondary-stack2";
         col.setAttribute("aria-hidden", "true");
+        this.subSelectable(col, "secondaryKpis", this.t("Obj_SecondaryKpis", "Secondary KPIs"), powerbi.visuals.SubSelectionStylesType.Text);
         // Tres disposiciones (Tino, 02-10-2026):
         //  - right:  REJILLA de dos columnas. Antes cada pildora iba detras de su numero y
         //            salian en zigzag, como en Likert. Numeros a la derecha en la primera
