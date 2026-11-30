@@ -1757,8 +1757,9 @@ export class Visual implements IVisual {
         return kids;
     }
 
-    private seriesFrom(node: powerbi.DataViewMatrixNode | undefined, measureIdx: number): number[] {
-        return this.sortedKids(node).map(k => this.getNodeValue(k.values ?? {}, measureIdx) ?? 0);
+    private seriesFrom(node: powerbi.DataViewMatrixNode | undefined, measureIdx: number, resalte = false): number[] {
+        return this.sortedKids(node).map(k => (resalte ? this.getNodeHighlight(k.values ?? {}, measureIdx)
+                                                       : this.getNodeValue(k.values ?? {}, measureIdx)) ?? 0);
     }
 
     /**
@@ -1979,12 +1980,15 @@ export class Visual implements IVisual {
             const value = this.nodeOrChildrenValue(valueNode, measureIdx)
                 ?? this.getNodeValue(rootValues, measureIdx);
             const highlightValue = hasHighlights ? this.nodeOrChildrenHighlight(valueNode, measureIdx) : null;
-            const prior = priorIdx >= 0
-                ? (this.nodeOrChildrenValue(valueNode, priorIdx) ?? this.getNodeValue(rootValues, priorIdx))
-                : null;
-            const target = targetIdx >= 0
-                ? (this.nodeOrChildrenValue(valueNode, targetIdx) ?? this.getNodeValue(rootValues, targetIdx))
-                : null;
+            // Resaltado desde otro visual (clic en una barra): Power BI manda el total y la parte resaltada de CADA medida.
+            // La cifra grande ya usaba la parte; Prior, Target, secundarios y tendencia seguían con el total y la variación
+            // salía contra el total (Tino, 30-11: Francia 10,92M frente a Prior 50,53M, −78 %). Todo sale de la misma parte.
+            const hl = highlightValue !== null;
+            const val1 = (i: number): number | null => hl
+                ? this.nodeOrChildrenHighlight(valueNode, i)
+                : (this.nodeOrChildrenValue(valueNode, i) ?? this.getNodeValue(rootValues, i));
+            const prior = priorIdx >= 0 ? val1(priorIdx) : null;
+            const target = targetIdx >= 0 ? val1(targetIdx) : null;
             const measureName = cols?.levels?.[0]?.sources?.[measureIdx]?.displayName ?? "Value";
 
             const unica: MetricData[] = [{
@@ -2000,21 +2004,18 @@ export class Visual implements IVisual {
                 periodLabel: "",
                 comparePeriodLabel: "",
                 secondary: secIdxs.map((si, k) => ({
-                    series: trendBound ? this.seriesFrom(rows?.root, si) : [],
+                    series: trendBound ? this.seriesFrom(rows?.root, si, hl) : [],
                     name: cols?.levels?.[0]?.sources?.[si]?.displayName ?? "",
                     format: fmtFor(valueNode, si),
-                    value: this.nodeOrChildrenValue(valueNode, si) ?? this.getNodeValue(rootValues, si),
-                    prior: secPriorIdxs[k] !== undefined
-                        ? (this.nodeOrChildrenValue(valueNode, secPriorIdxs[k])
-                           ?? this.getNodeValue(rootValues, secPriorIdxs[k]))
-                        : null
+                    value: val1(si),
+                    prior: secPriorIdxs[k] !== undefined ? val1(secPriorIdxs[k]) : null
                 })),
                 selectionId: null,
                 isHighlighted: true,  // single card always visible
                 // Only Trend bound: the root's children are the points of the series.
-                trendData: trendBound ? this.seriesFrom(rows?.root, measureIdx) : [],
+                trendData: trendBound ? this.seriesFrom(rows?.root, measureIdx, hl) : [],
                 trendLabels: trendBound ? this.seriesLabelsFrom(rows?.root) : [],
-                targetData: trendBound && targetIdx >= 0 ? this.seriesFrom(rows?.root, targetIdx) : [],
+                targetData: trendBound && targetIdx >= 0 ? this.seriesFrom(rows?.root, targetIdx, hl) : [],
                 trendIds: trendBound && rows ? this.seriesIdsFrom(rows.root, rows.levels) : [],
                 image: this.nodeOrChildrenText(valueNode, imageIdx)
             }];
@@ -2023,6 +2024,8 @@ export class Visual implements IVisual {
                 const etiquetas = this.seriesLabelsFrom(rows?.root);
                 if (modo === "latest") { this.aplicarUltimoPunto(unica[0], etiquetas, priorIdx >= 0, secPriorIdxs.length > 0); }
                 else                   { this.aplicarVentana(unica[0], etiquetas, priorIdx >= 0, secPriorIdxs.length > 0); }
+                // La serie ya es la resaltada: el valor del punto manda, no el total resaltado.
+                if (hl) { unica[0].highlightValue = unica[0].value; }
             }
             return unica;
         }
@@ -2042,8 +2045,10 @@ export class Visual implements IVisual {
 
             const value = this.nodeOrChildrenValue(child, measureIdx);
             const highlightValue = hasHighlights ? this.nodeOrChildrenHighlight(child, measureIdx) : null;
-            const prior = priorIdx >= 0 ? this.nodeOrChildrenValue(child, priorIdx) : null;
-            const target = targetIdx >= 0 ? this.nodeOrChildrenValue(child, targetIdx) : null;
+            const hl = highlightValue !== null;   // la tarjeta resaltada: todas sus cifras de la parte resaltada
+            const valN = (i: number): number | null => hl ? this.nodeOrChildrenHighlight(child, i) : this.nodeOrChildrenValue(child, i);
+            const prior = priorIdx >= 0 ? valN(priorIdx) : null;
+            const target = targetIdx >= 0 ? valN(targetIdx) : null;
 
             // Card is highlighted if it has a highlight value or there are no highlights at all
             const isHighlighted = !hasHighlights || highlightValue !== null;
@@ -2070,20 +2075,18 @@ export class Visual implements IVisual {
                 periodLabel: "",
                 comparePeriodLabel: "",
                 secondary: secIdxs.map((si, k) => ({
-                    series: trendBound ? this.seriesFrom(child, si) : [],
+                    series: trendBound ? this.seriesFrom(child, si, hl) : [],
                     name: cols?.levels?.[0]?.sources?.[si]?.displayName ?? "",
                     format: fmtFor(child, si),
-                    value: this.nodeOrChildrenValue(child, si),
-                    prior: secPriorIdxs[k] !== undefined
-                        ? this.nodeOrChildrenValue(child, secPriorIdxs[k])
-                        : null
+                    value: valN(si),
+                    prior: secPriorIdxs[k] !== undefined ? valN(secPriorIdxs[k]) : null
                 })),
                 selectionId,
                 isHighlighted,
                 // With both roles bound, each card's children are its own series.
-                trendData: trendBound ? this.seriesFrom(child, measureIdx) : [],
+                trendData: trendBound ? this.seriesFrom(child, measureIdx, hl) : [],
                 trendLabels: trendBound ? this.seriesLabelsFrom(child) : [],
-                targetData: trendBound && targetIdx >= 0 ? this.seriesFrom(child, targetIdx) : [],
+                targetData: trendBound && targetIdx >= 0 ? this.seriesFrom(child, targetIdx, hl) : [],
                 trendIds: trendBound ? this.seriesIdsFrom(child, rows.levels, child) : [],
                 image: this.nodeOrChildrenText(child, imageIdx)
             });
@@ -2093,6 +2096,7 @@ export class Visual implements IVisual {
                 const etiquetas = this.seriesLabelsFrom(child);
                 if (modo === "latest") { this.aplicarUltimoPunto(m, etiquetas, priorIdx >= 0, secPriorIdxs.length > 0); }
                 else                   { this.aplicarVentana(m, etiquetas, priorIdx >= 0, secPriorIdxs.length > 0); }
+                if (hl) { m.highlightValue = m.value; }
             }
         }
 
