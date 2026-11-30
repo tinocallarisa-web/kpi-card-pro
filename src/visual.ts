@@ -2253,6 +2253,7 @@ export class Visual implements IVisual {
 
     private render(metrics: MetricData[]): void {
         this.coloresContraste();
+        this.fAncho = 1;
         this.traza = [];
         this.lastMetrics = metrics;
         this.proPreview = this.computePreview();   // solo para el overlay de diagnostico
@@ -2338,8 +2339,13 @@ export class Visual implements IVisual {
             const skModo = String(s.secondaryKpis.position.value?.["value"] ?? s.secondaryKpis.position.value ?? "auto");
             // Con Right tampoco manda el ancho mínimo en la tarjeta única (Tino, 30-11: "es como si tuvieras un padding
             // excesivo para que aparezca el secondary"): decide la medida. El mínimo queda para small multiples.
-            void skModo;
-            const ancho = !this.hasSparkline(metrics[0]) ? 0 : (this.viewport.width >= 240 ? 0 : this.viewport.width);
+            // Como la rejilla (Tino, 30-11: "este es el tamaño que necesito expandir para que aparezca el secondary"): con
+            // secundarios a la derecha la tarjeta se diseña a 320 px y, si el visual es más estrecho, se escala entera en
+            // esa proporción; los secundarios no dependen del ancho.
+            const ANCHO_DISENO = 320;
+            this.fAncho = this.tieneSecundarios(metrics[0]) && skModo !== "bottom" && this.viewport.width > 0
+                ? Math.max(0.4, Math.min(1, this.viewport.width / ANCHO_DISENO)) : 1;
+            const ancho = 0;
             this.mountSecondary(root, cell, metrics[0], hc, ancho, 16, false);
         } else {
             this.renderGrid(root, metrics, hc, themeFg, themeMuted);
@@ -2378,6 +2384,7 @@ export class Visual implements IVisual {
         const rejillaRender = root.querySelector(".kpi-grid") as HTMLElement | null;
         if (rejillaRender) this.escalaRejilla(rejillaRender);
         this.igualarSubFilas(root);
+        if (this.fAncho < 1) this.escalaTarjeta(root, this.fAncho);   // antes de decidir dónde van los secundarios
         this.fitSecondaryColumns(root);
         this.fitToSize(root);
         this.tendenciaAlTexto(root);
@@ -3244,6 +3251,7 @@ export class Visual implements IVisual {
             for (const v of valores) {
                 const actual = parseFloat(v.style.fontSize) || 28;
                 v.style.fontSize = `${Math.max(10, Math.floor(actual * escala))}px`;
+                if (!root.querySelector(".kpi-grid")) v.dataset.tope = v.style.fontSize;
             }
         }
 
@@ -3256,42 +3264,22 @@ export class Visual implements IVisual {
         if (rejilla) { this.escalaRejilla(rejilla); return; }
 
         const desborda = () => this.seSale(root);
+        if (this.fAncho < 1) this.escalaTarjeta(root, this.fAncho);
         if (root.clientHeight <= 0 || !desborda()) return;   // sin caja de layout no se mide nada
         // 2.6 (Tino, 30-11): la tarjeta única encoge ENTERA, como una de small multiples: letra, alto de la tendencia e
         // imagen con el mismo factor, y el mismo mínimo, 0,4 (escalaRejilla). Solo si ni así cabe se retira lo
         // accesorio, uno a uno. No con CSS zoom: en el simulador iba, pero en Desktop medía distinto y retiraba sin
         // encoger ("ahora no encoge, va eliminando"). Idempotente: parte siempre de los tamaños originales (data-*0).
         const Z_MIN = 0.4;
-        const els = (Array.from(root.querySelectorAll("*")) as HTMLElement[])
-            .filter(e => e.style && e.style.fontSize && !e.closest(".kpi-guide"));
-        for (const e of els) { if (!e.dataset.fs0) { e.dataset.fs0 = String(parseFloat(e.style.fontSize) || 0); } }
-        const topeValor = new Map<HTMLElement, number>();
-        for (const v of valores) { topeValor.set(v, parseFloat(v.style.fontSize) || 28); }
-        const sparks = Array.from(root.querySelectorAll(".kpi-sparkline")) as HTMLElement[];
-        for (const sp of sparks) { if (!sp.dataset.h0) { sp.dataset.h0 = String(parseFloat(sp.style.height) || 40); } }
-        const imgs = (Array.from(root.querySelectorAll(".kpi-image")) as HTMLElement[]).filter(im => parseFloat(im.style.height) > 0);
-        for (const im of imgs) { if (!im.dataset.h0) { im.dataset.h0 = String(parseFloat(im.style.height)); } }
-        const reduce = (f: number) => {
-            for (const e of els) {
-                const fs0 = parseFloat(e.dataset.fs0 || "0") || 0;
-                if (fs0 <= 0) continue;
-                let px = Math.round(fs0 * f * 2) / 2;
-                const tope = topeValor.get(e);
-                if (tope !== undefined) { px = Math.min(px, tope); }
-                e.style.fontSize = `${px}px`;   // tipografia: px — escala del tamaño ya convertido de pt
-            }
-            for (const sp of sparks) {
-                sp.style.height = `${Math.max(6, Math.round((parseFloat(sp.dataset.h0 || "40") || 40) * f))}px`;
-                sp.style.marginTop = `${Math.max(2, Math.round(6 * f))}px`;
-            }
-            for (const im of imgs) { im.style.height = `${Math.max(8, Math.round((parseFloat(im.dataset.h0 || "28") || 28) * f))}px`; }
-        };
+        const reduce = (f: number) => this.escalaTarjeta(root, f);
+        // Arranca del factor por ancho (tarjeta estrecha con secundarios, como el diseño a 320 px de la rejilla).
+        const tope = this.fAncho;
         const mejor = (): boolean => {
-            reduce(1);
+            reduce(tope);
             if (!desborda()) return true;
             reduce(Z_MIN);
-            if (desborda()) { reduce(1); return false; }
-            let lo = Z_MIN, hi = 1;
+            if (desborda()) { reduce(tope); return false; }
+            let lo = Z_MIN, hi = tope;
             for (let i = 0; i < 8; i++) {
                 const mid = (lo + hi) / 2;
                 reduce(mid);
@@ -3329,6 +3317,36 @@ export class Visual implements IVisual {
             return;
         }
         reduce(Z_MIN);   // solo queda el número: lo más pequeño permitido
+    }
+
+    /** Factor por ancho de la tarjeta única (1 = sin escalar): ancho del visual / ancho de diseño. */
+    private fAncho = 1;
+
+    /**
+     * Tarjeta única: letra, alto de la tendencia e imagen con el mismo factor, sobre los tamaños originales (data-*0,
+     * idempotente). Sin CSS zoom: en Desktop medía distinto y retiraba sin encoger. El número no pasa del tamaño que le
+     * dejó el ajuste a lo ancho (data-tope).
+     */
+    private escalaTarjeta(root: HTMLElement, f: number): void {
+        const els = (Array.from(root.querySelectorAll("*")) as HTMLElement[])
+            .filter(e => e.style && e.style.fontSize && !e.closest(".kpi-guide"));
+        for (const e of els) { if (!e.dataset.fs0) { e.dataset.fs0 = String(parseFloat(e.style.fontSize) || 0); } }
+        for (const e of els) {
+            const fs0 = parseFloat(e.dataset.fs0 || "0") || 0;
+            if (fs0 <= 0) continue;
+            let px = Math.round(fs0 * f * 2) / 2;
+            if (e.dataset.tope) { px = Math.min(px, parseFloat(e.dataset.tope) || px); }
+            e.style.fontSize = `${px}px`;   // tipografia: px — escala del tamaño ya convertido de pt
+        }
+        for (const sp of Array.from(root.querySelectorAll(".kpi-sparkline")) as HTMLElement[]) {
+            if (!sp.dataset.h0) { sp.dataset.h0 = String(parseFloat(sp.style.height) || 40); }
+            sp.style.height = `${Math.max(6, Math.round((parseFloat(sp.dataset.h0) || 40) * f))}px`;
+            sp.style.marginTop = `${Math.max(2, Math.round(6 * f))}px`;
+        }
+        for (const im of Array.from(root.querySelectorAll(".kpi-image")) as HTMLElement[]) {
+            if (!im.dataset.h0) { const h = parseFloat(im.style.height); if (!(h > 0)) continue; im.dataset.h0 = String(h); }
+            im.style.height = `${Math.max(8, Math.round((parseFloat(im.dataset.h0) || 28) * f))}px`;
+        }
     }
 
     /** Escala uniforme de las tarjetas de la rejilla (zoom) hasta que entran todas sin desplazamiento; mínimo 0,4. */
