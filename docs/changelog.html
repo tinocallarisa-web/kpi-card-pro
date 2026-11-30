@@ -39,26 +39,52 @@
   <header>
     <a class="brand" href="https://tcviz.com">TCViz</a>
     <h1>Changelog</h1>
-    <p class="meta">KPI Card Pro &nbsp;·&nbsp; current version 2.5.0.0</p>
+    <p class="meta">KPI Card Pro &nbsp;·&nbsp; current version 2.6.0.0</p>
   </header>
 
   <main>
     <div class="rel">
       <div class="rel-head">
-        <span class="rel-ver">2.5.0.0</span>
+        <span class="rel-ver">2.6.0.0</span>
         <span class="tag tag-cur">Current</span>
+        <span class="rel-date">unreleased</span>
+      </div>
+      <h4><span class="tag tag-fix">Fixed</span></h4>
+    <ul>
+      <li><strong>Cross-highlighting compared the highlighted value with the whole total.</strong> Click a bar of another visual (one country, say) and the big number showed that country, but Prior, Target, the Secondary KPIs and the trend line kept the total of all countries, so the variance was wrong (a country with +1 % could read −78 %). Every figure on the card now comes from the highlighted part. <em>Also in 2.5; reports change only while something is highlighted.</em></li>
+      <li><strong>Format on the canvas did not respond to clicks.</strong> In format mode a click on the number, the label or the trend did nothing, because the card's own click handling stopped it before Power BI could see it. It now selects the element; <em>More options</em> opens its card in the Format pane. Prior &amp; Target, Secondary KPIs, the image and the status text can now be selected and formatted the same way.</li>
+      <li><strong>The Pro preview watermark stayed after undoing a change.</strong> Setting a Pro option under <em>Card</em> (border width, radius, padding, shadow) and putting it back to its default kept the watermark until <em>Reset to default</em>. A value equal to the default no longer counts as using Pro.</li>
+      <li><strong>Large grids could still lose rows.</strong> Above 5,000 rows (for example 14 cards with a daily trend over two years) the visual now asks Power BI for the rest, about 100,000 rows in all. If Power BI still holds some back, the visual's header shows Power BI's warning icon instead of silently drawing incomplete cards.</li>
+      <li><strong>The setup guide appeared on every card of a report already built.</strong> It now opens only on a visual you have just added, or when you turn it on under <em>Style template → Setup guide</em>.</li>
+      <li>In small cards the label could be cut off at the top, prior/target could overlap the Secondary KPIs, the trend line could spill over them, and the end dot of the trend could fall off the line.</li>
+    </ul>
+      <h4><span class="tag tag-chg">Changed</span></h4>
+    <ul>
+      <li><strong>Fonts and sizes work like the native visuals.</strong> <em>Main value, Label, Prior &amp; Target</em> and <em>Secondary KPIs</em> have Power BI's font picker, and sizes are in points: a KPI card and a native card at 28 pt show the same number side by side. Defaults: number 28 pt, label 12 pt, the secondary figures 9 to 12 pt — the card looks as before. <em>A size you had typed yourself is now read as points and looks about a third larger.</em> <em>Secondary KPIs</em> gain their own font, applied to the name and the number.</li>
+      <li><strong>The number no longer grows to fill a single card.</strong> It uses the size you set (28 pt by default), the same as in Small Multiples and as a native card, and only shrinks when it does not fit. <em>Reports that never set a size will show a smaller number on large visuals:</em> set <em>Main value → Font size</em> to make it bigger.</li>
+      <li><strong>Small cards shrink as a whole before anything is hidden</strong> — in a single card and in Small Multiples alike, by the same factor: text, trend line and image keep their proportions, down to 40 %. Only below that is anything withdrawn from a single card (trend first); a grid that does not fit even at 40 % scrolls.</li>
+      <li><strong>The layout stays put when you resize.</strong> Small Multiples keep the same arrangement at any size: making the visual narrower no longer moves the Secondary KPIs below or drops them; the cards scale down instead.</li>
+      <li><strong>Secondary KPIs on a single card appear without stretching the visual.</strong> With <em>Position Auto</em> or <em>Right</em>, the card is laid out as a 320 px card and scaled to the visual, as in a grid, so they show beside the value at any size. <em>Min width beside value</em> now applies only to Small Multiples. They sit against the right edge, with the trend line closer to them.</li>
+      <li><strong>The trend line keeps to the width of the figures</strong> instead of stretching alone when the visual is widened, sits at the foot of the card, and is at the same height in every card of a grid.</li>
+      <li><strong>Trend → Position Auto</strong> also puts the trend on the right on wide, short cards (width at least twice the height, from 260 px), unless the card has Secondary KPIs. The default is still <em>Bottom</em>.</li>
+    </ul>
+    </div>
+    <div class="rel">
+      <div class="rel-head">
+        <span class="rel-ver">2.5.0.0</span>
         <span class="rel-date">2026-11</span>
       </div>
       <h4><span class="tag tag-chg">Changed</span></h4>
     <ul>
       <li><strong>New Pro preview watermark,</strong> the same across TCViz visuals: "Pro preview" and the Pro features in use, centred, without covering your data. As before, it only appears while you edit without a licence; reading view shows the free result.</li>
-      <li><strong>The example report shows filtering from the first page.</strong> *Filter out*: click a Small Multiples card and the bar chart beside it filters. *Trend*: click a point of the line and the table filters. Filtering itself works as in 2.4: a card filters by its category, a point by its period, Ctrl+click adds and a click on empty space clears.</li>
+      <li><strong>The example report shows filtering from the first page.</strong> <em>Filter out</em>: click a Small Multiples card and the bar chart beside it filters. <em>Trend</em>: click a point of the line and the table filters. Filtering itself works as in 2.4: a card filters by its category, a point by its period, Ctrl+click adds and a click on empty space clears.</li>
     </ul>
       <h4><span class="tag tag-fix">Fixed</span></h4>
     <ul>
-      <li><strong>Conditional formatting (fx)</strong> on *Card → Background color* and *Main value → Color* is declared the way Power BI expects for visuals that read data as a matrix. Nothing changes in how it works.</li>
+      <li><strong>Conditional formatting (fx)</strong> on <em>Card → Background color</em> and <em>Main value → Color</em> is declared the way Power BI expects for visuals that read data as a matrix. Nothing changes in how it works.</li>
       <li><strong>Dependencies updated:</strong> <code>npm audit</code> reports no vulnerabilities.</li>
     </ul>
+    </div>
     <div class="rel">
       <div class="rel-head">
         <span class="rel-ver">2.4.0.0</span>
@@ -66,12 +92,12 @@
       </div>
       <h4><span class="tag tag-chg">Changed</span></h4>
     <ul>
-      <li><strong>The default look now follows the report's theme.</strong> A card with no style of its own takes its colours from the theme, as a native visual does. <strong>This also applies to reports already built:</strong> if yours relied on the old look, choose *Format → Style template → Classic*, which stays free.</li>
-      <li><strong>A percentage now varies in points.</strong> A measure formatted as a percentage going from 25% to 27% shows ▲ 2.0 pp, not ▲ 8%. <strong>Reports already built will show the new figure.</strong> To go back, turn off *Variance → Percentage points for % measures*.</li>
+      <li><strong>The default look now follows the report's theme.</strong> A card with no style of its own takes its colours from the theme, as a native visual does. <strong>This also applies to reports already built:</strong> if yours relied on the old look, choose <em>Format → Style template → Classic</em>, which stays free.</li>
+      <li><strong>A percentage now varies in points.</strong> A measure formatted as a percentage going from 25% to 27% shows ▲ 2.0 pp, not ▲ 8%. <strong>Reports already built will show the new figure.</strong> To go back, turn off <em>Variance → Percentage points for % measures</em>.</li>
       <li><strong>Latest point and Last N points now require Pro, as documented.</strong> They worked without a licence by mistake. <strong>A report without a licence that used them shows the total of the period in reading view.</strong> While you edit, they are drawn under the Pro preview watermark.</li>
       <li><strong>Without a licence, the Small Multiples preview shows the first five cards,</strong> in the columns of the grid, and the watermark says so. With a licence, up to fifty.</li>
-      <li><strong>A style changes how the card looks, never what fits in it.</strong> The content sits in the same place with every style, framed or not, so changing style does not move a laid-out page. Clean, Bold and Minimal no longer set their own font size; a style sets colours, weight, the trend's line style and the serif of Ledger and Editorial, and a font you chose wins over that serif. A padding you chose under *Card* is kept. *Reports without a padding of their own use a tighter one: 8 px at the sides and 6 px above and below.*</li>
-      <li><strong>No frame inside the frame.</strong> On *Report theme*, the card or grid draws no border, shadow or background of its own around it: the visual's container provides them, as with the native Card. Setting anything under *Card* brings the frame back. Each card in a grid keeps its own.</li>
+      <li><strong>A style changes how the card looks, never what fits in it.</strong> The content sits in the same place with every style, framed or not, so changing style does not move a laid-out page. Clean, Bold and Minimal no longer set their own font size; a style sets colours, weight, the trend's line style and the serif of Ledger and Editorial, and a font you chose wins over that serif. A padding you chose under <em>Card</em> is kept. <em>Reports without a padding of their own use a tighter one: 8 px at the sides and 6 px above and below.</em></li>
+      <li><strong>No frame inside the frame.</strong> On <em>Report theme</em>, the card or grid draws no border, shadow or background of its own around it: the visual's container provides them, as with the native Card. Setting anything under <em>Card</em> brings the frame back. Each card in a grid keeps its own.</li>
       <li><strong>A more compact card.</strong> With no label, the image shares the row with the number. Without a trend, the content is centred vertically. The title is centred with the image and set slightly apart from the number.</li>
     </ul>
       <h4><span class="tag tag-add">Added</span></h4>
@@ -82,8 +108,8 @@
     </ul>
       <h4><span class="tag tag-fix">Fixed</span></h4>
     <ul>
-      <li><strong>Percentages and other non-additive measures were summed across the months when a Trend was bound.</strong> A gross margin could read 455.9%. The card, its Secondary KPIs and the cross-highlighted value now use the total Power BI calculates. If Power BI sends no total for a percentage, the card leaves the figure out instead of showing a sum. *Last N points* is a sum by definition, so a percentage keeps its total there. If Power BI sends no total for any other measure, the months are still added: an average or a distinct count needs that total.</li>
-      <li><strong>Trend bars did not start at zero.</strong> They started at the lowest value of the series, so the lowest month had no bar and the differences looked larger than they were. Bars now start at zero, and negative values go below it. *Trends drawn as bars will look flatter after the update.* Line and area keep their scale.</li>
+      <li><strong>Percentages and other non-additive measures were summed across the months when a Trend was bound.</strong> A gross margin could read 455.9%. The card, its Secondary KPIs and the cross-highlighted value now use the total Power BI calculates. If Power BI sends no total for a percentage, the card leaves the figure out instead of showing a sum. <em>Last N points</em> is a sum by definition, so a percentage keeps its total there. If Power BI sends no total for any other measure, the months are still added: an average or a distinct count needs that total.</li>
+      <li><strong>Trend bars did not start at zero.</strong> They started at the lowest value of the series, so the lowest month had no bar and the differences looked larger than they were. Bars now start at zero, and negative values go below it. <em>Trends drawn as bars will look flatter after the update.</em> Line and area keep their scale.</li>
       <li><strong>Large grids could lose cards.</strong> The visual asked Power BI for 1,000 rows, so 50 cards with 24 months each could arrive incomplete: cards missing and the last one summing only the months it received. It now asks for 5,000.</li>
       <li><strong>Secondary KPIs could not be read on dark styles or dark themes:</strong> they kept their dark default colour. They now follow the value and label colours of the style, unless you chose your own. Separator lines and the scroll bar also adapt.</li>
       <li><strong>On a card short of height, the main number could be squeezed until it disappeared.</strong> It now never shrinks that way: the extras are withdrawn first, starting with the trend.</li>
@@ -93,6 +119,7 @@
       <li><strong>Screen readers hear the same variance the card shows,</strong> in points for a percentage.</li>
       <li><strong>The tooltips of the prior value and the variance, and the licence notice for the styles,</strong> follow the report's language.</li>
     </ul>
+    </div>
     <div class="rel">
       <div class="rel-head">
         <span class="rel-ver">2.3.0.0</span>
@@ -100,11 +127,11 @@
       </div>
       <h4><span class="tag tag-add">Added</span></h4>
     <ul>
-      <li><strong>Conditional formatting (fx) on the value colour and the card background (Pro).</strong> *Main value → Color* and *Card → Background color* now have Power BI's fx button: rules, gradient or field value, evaluated card by card in Small Multiples. On a single card Power BI does not pass the result of a rule to the visual, so there the colour comes from <strong>Color rules</strong>, which compare with the target, the prior period or the value itself. The 2.2 notes said the fx button was not available to visuals that read data as a matrix; that was wrong, and this version uses it.</li>
+      <li><strong>Conditional formatting (fx) on the value colour and the card background (Pro).</strong> <em>Main value → Color</em> and <em>Card → Background color</em> now have Power BI's fx button: rules, gradient or field value, evaluated card by card in Small Multiples. On a single card Power BI does not pass the result of a rule to the visual, so there the colour comes from <strong>Color rules</strong>, which compare with the target, the prior period or the value itself. The 2.2 notes said the fx button was not available to visuals that read data as a matrix; that was wrong, and this version uses it.</li>
     </ul>
       <h4><span class="tag tag-chg">Changed</span></h4>
     <ul>
-      <li><strong>A single card fills the visual.</strong> Until a font size is chosen, the main number grows with the visual — like the native Card — while the label, variance and prior line grow far less, and the card is centred vertically. With a trend line the number stops at 40% of the height so the line keeps its room. A size you set under *Main value → Font size* is kept exactly. *Reports that never set a font size will show a larger number after the update.*</li>
+      <li><strong>A single card fills the visual.</strong> Until a font size is chosen, the main number grows with the visual — like the native Card — while the label, variance and prior line grow far less, and the card is centred vertically. With a trend line the number stops at 40% of the height so the line keeps its room. A size you set under <em>Main value → Font size</em> is kept exactly. <em>Reports that never set a font size will show a larger number after the update.</em></li>
       <li><strong>Long card titles in a grid wrap onto two lines</strong> before ending in "…"; the full title is still in the tooltip.</li>
       <li><strong>New start screen,</strong> the same as the other TCViz visuals: what the card does, the three wells to fill (Value, Prior Period, Trend), links to the guide, the product page and the video — opened only when you click them — and what Pro adds, in three sizes.</li>
     </ul>
@@ -112,6 +139,7 @@
     <ul>
       <li><strong>Turning interactions off for the visual now stops its clicks from filtering the page.</strong> The visual read the setting from where older versions of the Power BI API kept it; it now reads it from <code>hostCapabilities</code>.</li>
     </ul>
+    </div>
     <div class="rel">
       <div class="rel-head">
         <span class="rel-ver">2.2.0.0</span>
@@ -120,26 +148,27 @@
       <h4><span class="tag tag-add">Added</span></h4>
     <ul>
       <li><strong>Click a trend point to filter the report by that period.</strong> In small multiples the selection carries the card too: March of Spain, not March of everyone. Ctrl+click adds points, clicking empty space clears, and the selected points are marked with a ring. In bar trends the other bars dim.</li>
-      <li><strong>Color rules (Pro)</strong> — the card's conditional formatting. *Compare value with* gains <strong>Value itself</strong>, with thresholds in the value's own units, and *Apply color to* gains <strong>Card background</strong> (a light tint) and <strong>Card border</strong>. Power BI's fx button is not available to visuals that read data as a matrix, which this one does to combine Small Multiples and Trend; Color rules is the answer to that, not a workaround. The card formerly called Status keeps every setting.</li>
+      <li><strong>Color rules (Pro)</strong> — the card's conditional formatting. <em>Compare value with</em> gains <strong>Value itself</strong>, with thresholds in the value's own units, and <em>Apply color to</em> gains <strong>Card background</strong> (a light tint) and <strong>Card border</strong>. Power BI's fx button is not available to visuals that read data as a matrix, which this one does to combine Small Multiples and Trend; Color rules is the answer to that, not a workaround. The card formerly called Status keeps every setting.</li>
       <li><strong>Style templates (free):</strong> Classic, Clean, Bold, Minimal, Soft and Midnight. A template only fills settings you have not changed yourself, and only touches colours, fonts and the size of the number — never the Pro card styling. On dark cards the variance colours lighten automatically.</li>
-      <li><strong>Setup guide inside the visual (free).</strong> While you edit, a small panel lists the optional fields, ticks each as you add it, and offers the templates as one-click previews. ✕ or Finish closes it; *Format → Style template → Setup guide* brings it back. Never shown in reading view.</li>
+      <li><strong>Setup guide inside the visual (free).</strong> While you edit, a small panel lists the optional fields, ticks each as you add it, and offers the templates as one-click previews. ✕ or Finish closes it; <em>Format → Style template → Setup guide</em> brings it back. Never shown in reading view.</li>
       <li><strong>Format on the canvas.</strong> In format mode, click the number, the label, the variance, the trend line or the card to format it there, with shortcuts to the template, display units and chart type.</li>
       <li><strong>Twelve languages.</strong> English, Spanish, French, German, Italian, Portuguese (Brazil and Portugal), Dutch, Polish, Japanese, Simplified Chinese and Korean — the Format pane, the setup guide, the messages and the licence notice.</li>
     </ul>
       <h4><span class="tag tag-chg">Changed</span></h4>
     <ul>
-      <li><strong>The layout adapts to the size of the visual.</strong> The main number shrinks to fit instead of being cut off with an ellipsis — measured exactly, since a number a fraction of a pixel too wide used to show "14…". In a grid every card takes the size of the one that needs it most. Small Multiples *Columns* becomes a maximum: below about 150 px per card fewer columns are used. A single card that is too short withdraws, in order, the trend, the prior/target line, the secondary KPIs, the status text, the variance and the label; the number always stays.</li>
+      <li><strong>The layout adapts to the size of the visual.</strong> The main number shrinks to fit instead of being cut off with an ellipsis — measured exactly, since a number a fraction of a pixel too wide used to show "14…". In a grid every card takes the size of the one that needs it most. Small Multiples <em>Columns</em> becomes a maximum: below about 150 px per card fewer columns are used. A single card that is too short withdraws, in order, the trend, the prior/target line, the secondary KPIs, the status text, the variance and the label; the number always stays.</li>
       <li><strong>Accessibility.</strong> Screen readers hear the whole card — value, period, variance against the prior, target and status — instead of only its name. Arrow keys, Home and End move between cards. The trend line is a slider: arrow keys step through the points, each one announced, and Enter filters by it. The focus ring uses the TCViz blue, and yellow in high contrast.</li>
       <li><strong>A card is a button only when there is something to select;</strong> otherwise it is a group with its summary.</li>
       <li><strong>New Nord-style icon.</strong></li>
     </ul>
       <h4><span class="tag tag-fix">Fixed</span></h4>
     <ul>
-      <li><strong>Clicking a card filtered the report but nothing changed on the card</strong> (certification note 1180.2.2.3, *Filter out*). The selected card now stays sharp and the others dim to 30%, and the single card filters through its trend points.</li>
+      <li><strong>Clicking a card filtered the report but nothing changed on the card</strong> (certification note 1180.2.2.3, <em>Filter out</em>). The selected card now stays sharp and the others dim to 30%, and the single card filters through its trend points.</li>
       <li><strong>The Format pane was always in English,</strong> even with the Spanish translation installed: the settings carried no translation keys. They are now applied from <code>capabilities.json</code> to cards, settings, descriptions and list options.</li>
       <li><strong>The status text was drawn in a serif font</strong> in some hosts; it now uses the label font.</li>
-      <li><strong>Two cards of the Format pane had no translation keys</strong> (*Value &amp; comparison* and *Secondary KPIs*).</li>
+      <li><strong>Two cards of the Format pane had no translation keys</strong> (<em>Value &amp; comparison</em> and <em>Secondary KPIs</em>).</li>
     </ul>
+    </div>
     <div class="rel">
       <div class="rel-head">
         <span class="rel-ver">2.1.0.0</span>
@@ -147,7 +176,7 @@
       </div>
       <h4><span class="tag tag-add">Added</span></h4>
     <ul>
-      <li><strong>Status (Pro).</strong> The value as a percentage of the target or of the prior period, against two thresholds, in three states: on track, warning and off track. *Lower is better* mirrors the logic for costs, defects or churn. The colour goes to the value, to an accent bar on the left of the card, or to both, and the state is also written under the value — "● On track · 103.1% of target" — so it never depends on colour alone. In high contrast only the words are shown. The tooltip carries it too.</li>
+      <li><strong>Status (Pro).</strong> The value as a percentage of the target or of the prior period, against two thresholds, in three states: on track, warning and off track. <em>Lower is better</em> mirrors the logic for costs, defects or churn. The colour goes to the value, to an accent bar on the left of the card, or to both, and the state is also written under the value — "● On track · 103.1% of target" — so it never depends on colour alone. In high contrast only the words are shown. The tooltip carries it too.</li>
       <li><strong>Hover value on the trend line.</strong> A guide and a label with the period and its value, in the measure's own format.</li>
       <li><strong>Modern visual tooltips</strong> (<code>supportEnhancedTooltips</code>).</li>
       <li><strong>Dynamic format strings.</strong> The visual declares <code>general.formatString</code>, so when a measure's format is chosen by DAX row by row, Power BI can send it value by value and the card uses it; otherwise the measure's format applies.</li>
@@ -157,7 +186,7 @@
       <li><strong>Numbers keep the format of your model.</strong> Every figure — value, prior, target, variance, secondary KPIs, tooltip fields — uses its own measure's format string and the report's language through Power BI's <code>valueFormatter</code>: currency, percentage, thousands separators and decimal mark. Display Units still scale on top of it, Auto picks K, M or bn, and a percentage is never scaled.</li>
       <li><strong>Decimal Places applies only when you set it.</strong> Until now it forced one decimal on every card and overrode a <code>0.00%</code> defined in the model. Reports that never touched it now show the decimals of the measure's format.</li>
       <li><strong>The variance percentage follows the report's language</strong> — 12,5% in Spanish, 12.5% in English.</li>
-      <li><strong>Secondary KPIs place themselves.</strong> *Position* is Auto, Right or Bottom. On the right they form two aligned columns, numbers right-aligned and every pill at the same x. Below the value they go in a row when they fit and in a list when they do not — one line per KPI, or name above number and pill on very narrow cards — and <strong>every card in a grid uses the same layout</strong>. In Auto, narrow cards move them below instead of hiding them, also in small multiples; only *Right* withdraws them below *Min width beside value*.</li>
+      <li><strong>Secondary KPIs place themselves.</strong> <em>Position</em> is Auto, Right or Bottom. On the right they form two aligned columns, numbers right-aligned and every pill at the same x. Below the value they go in a row when they fit and in a list when they do not — one line per KPI, or name above number and pill on very narrow cards — and <strong>every card in a grid uses the same layout</strong>. In Auto, narrow cards move them below instead of hiding them, also in small multiples; only <em>Right</em> withdraws them below <em>Min width beside value</em>.</li>
       <li><strong>The grid never scrolls sideways.</strong> Columns always fit the width; when the cards need more height, the grid scrolls vertically.</li>
     </ul>
       <h4><span class="tag tag-fix">Fixed</span></h4>
@@ -168,6 +197,7 @@
       <li><strong>Secondary KPI pills zig-zagged,</strong> each placed right after a number of different width.</li>
       <li><strong><code>npm run eslint</code></strong> — the exact command certification runs — was missing, and the lint reported twelve errors in two Node build scripts. They are now excluded, as in the rest of TCViz's visuals.</li>
     </ul>
+    </div>
     <div class="rel">
       <div class="rel-head">
         <span class="rel-ver">2.0.0.0</span>
@@ -176,9 +206,9 @@
       <h4><span class="tag tag-add">Added</span></h4>
     <ul>
       <li><strong>Secondary KPIs.</strong> Up to three supporting measures, stacked to the right of the main value, each with its own variance. A <code>Secondary KPIs prior</code> well pairs the comparison values <strong>by position</strong> — the first prior with the first KPI — which is the only way to relate them without inventing a naming convention the user would have to guess. They carry no selection identity: they are context for the headline, not entities to filter by, and clicking one would have to answer what "filter by Margin" means, which is nothing. The whole column is dropped below a configurable card width instead of being squeezed: compressing the main value to fit context loses the one thing the card exists to say. It applies in small multiples too, measured against the width of each cell rather than of the visual, so it appears when it fits and withdraws when it does not.</li>
-      <li><strong>Value &amp; comparison: three modes for what the big number shows.</strong> *Total of the period* is unchanged and remains the default. *Latest point in Trend* takes the last point of the series and compares it with an earlier one. *Last N points* sums the last N and compares against the N before — on a monthly series, N = 12 is the rolling year against the previous one, while the sparkline keeps all its points. Both new modes <strong>remove the need for a date table and DATEADD measures</strong>: bind the date field and the visual reads the comparison off the series it already has.</li>
-      <li><strong>Period label.</strong> Prints which point the value is and which one it is compared against — *Dec 2025 vs Nov 2025*. The visual has no notion of calendar: it steps back a position in the series, so a step of 12 is 12 months only if the series is regular. Printing it is what makes that verifiable instead of assumed, and it also catches the common mistake of binding the date hierarchy, where the series turns out to be years.</li>
-      <li><strong>Pro preview.</strong> Without a licence, and <strong>in edit mode only</strong>, a Pro feature the user turns on is drawn *working* under a "Pro preview" watermark naming it, instead of being silently ignored. Reading view — and any environment where licences cannot be read — still draws the free result with no watermark, so a published report never uses an unpaid feature. Granted <strong>per feature</strong>, only for the one actually turned on.</li>
+      <li><strong>Value &amp; comparison: three modes for what the big number shows.</strong> <em>Total of the period</em> is unchanged and remains the default. <em>Latest point in Trend</em> takes the last point of the series and compares it with an earlier one. <em>Last N points</em> sums the last N and compares against the N before — on a monthly series, N = 12 is the rolling year against the previous one, while the sparkline keeps all its points. Both new modes <strong>remove the need for a date table and DATEADD measures</strong>: bind the date field and the visual reads the comparison off the series it already has.</li>
+      <li><strong>Period label.</strong> Prints which point the value is and which one it is compared against — <em>Dec 2025 vs Nov 2025</em>. The visual has no notion of calendar: it steps back a position in the series, so a step of 12 is 12 months only if the series is regular. Printing it is what makes that verifiable instead of assumed, and it also catches the common mistake of binding the date hierarchy, where the series turns out to be years.</li>
+      <li><strong>Pro preview.</strong> Without a licence, and <strong>in edit mode only</strong>, a Pro feature the user turns on is drawn <em>working</em> under a "Pro preview" watermark naming it, instead of being silently ignored. Reading view — and any environment where licences cannot be read — still draws the free result with no watermark, so a published report never uses an unpaid feature. Granted <strong>per feature</strong>, only for the one actually turned on.</li>
     </ul>
       <h4><span class="tag tag-fix">Fixed</span></h4>
     <ul>
@@ -191,6 +221,7 @@
     <ul>
       <li><strong>Secondary KPIs follow the same period as the main value.</strong> A card showing December at the top and twenty-four months down the side is not comparing anything; it is showing two different things side by side.</li>
     </ul>
+    </div>
     <div class="rel">
       <div class="rel-head">
         <span class="rel-ver">1.2.1.0</span>
@@ -201,6 +232,7 @@
       <li><strong>A paying customer could stay on Free.</strong> <code>getAvailableServicePlans()</code> returns each plan's <code>spIdentifier</code> as the full Partner Center <strong>Service ID</strong> (<code>publisher.offer.plan</code>), as the licensing API documentation states. The visual compared it with the bare plan ID <code>kpi-card-pro-tcviz</code> using <code>===</code>, which never matches. It now accepts a Service ID ending in <code>.kpi-card-pro-tcviz</code>, and the bare plan ID as well.</li>
       <li><strong>A failed licence lookup could ask a paying customer to buy.</strong> When the call threw synchronously, the visual fell back to Free but still treated the licence information as available. It now shows no purchase prompt, as it already did when the promise rejected.</li>
     </ul>
+    </div>
     <div class="rel">
       <div class="rel-head">
         <span class="rel-ver">1.2.0.0</span>
@@ -232,7 +264,7 @@
       <li><strong>The tooltip always showed the first card's figures.</strong> Every cell was written with index <code>0</code>, and the tooltip resolves its metric from the DOM. Click and keyboard were unaffected, which is why it went unnoticed.</li>
       <li><strong>Cross-highlighting never reached the cards.</strong> Clicking a treemap or a chart highlights rather than filters, and the highlight check only looked two levels deep — with Trend bound the highlights sit on the leaves. Slicers kept working because a slicer filters instead.</li>
       <li><strong>The card lost its value when Trend was bound.</strong> With a second row level the values move to the leaves and the card's own node carries none, so a dash was shown instead of the number.</li>
-      <li><strong>The trend line always sloped downwards.</strong> A numeric period such as a month number was delivered sorted by the measure, so the line was the series ordered from high to low rather than a trend. The row reduction also asked for the *top* N by measure instead of the first N.</li>
+      <li><strong>The trend line always sloped downwards.</strong> A numeric period such as a month number was delivered sorted by the measure, so the line was the series ordered from high to low rather than a trend. The row reduction also asked for the <em>top</em> N by measure instead of the first N.</li>
       <li><strong>Public URLs.</strong> <code>supportUrl</code> pointed at the site home rather than a support page, and <code>privacyTermsLink</code> was missing entirely — its absence is grounds for rejection.</li>
       <li><strong>Legal pages</strong> claimed an effective date of 1 January 2025, fifteen months before the visual existed, and carried the wrong contact address.</li>
       <li><strong>A stray <code>style/pbiviz.json</code></strong> carrying a different GUID from the real one.</li>
@@ -242,6 +274,7 @@
       <li><code>support.html</code> described a sparkline type selector, a target line and tooltip drill-through, none of which existed, and a <code>Category</code> field well that does not exist either. Rewritten against the code. The README described a different product entirely.</li>
       <li>Free and Pro were both wrong in every document: Drop Shadow was listed as free when its control is paid, and the variance colours were sold as paid when they have always been free.</li>
     </ul>
+    </div>
     <div class="rel">
       <div class="rel-head">
         <span class="rel-ver">1.1.0.0</span>
@@ -258,6 +291,7 @@
       <li>An invalid matrix mapping that stopped the data view from being generated.</li>
       <li>The label on a single card.</li>
     </ul>
+    </div>
     <div class="rel">
       <div class="rel-head">
         <span class="rel-ver">1.0.0.1</span>
@@ -271,6 +305,7 @@
     <ul>
       <li>Rendering events on every exit path of <code>update()</code>.</li>
     </ul>
+    </div>
     <div class="rel">
       <div class="rel-head">
         <span class="rel-ver">1.0.0.0</span>

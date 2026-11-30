@@ -1,4 +1,4 @@
-KPI Card Pro 2.5.0.0 - GUID kpiCardProTCViz
+KPI Card Pro 2.6.0.0 - GUID kpiCardProTCViz
 
 FILTER OUT (1180.2.2.3, flagged on 2.1 and 2.4) - HOW TO SEE IT
 The visual filters outwards. Open the sample .pbix:
@@ -13,12 +13,12 @@ The visual filters outwards. Open the sample .pbix:
 Edit mode without a licence draws Small Multiples and Trend under the Pro
 preview watermark; the clicks work there too.
 
-NEW IN 2.5.0.0
-- fx on Card background and Main value color now declared with
-  createDataViewWildcardSelector; same behaviour.
-- Pro preview watermark: shared TCViz component, centred, never over data;
-  only in edit mode without a licence.
-- npm audit 0, eslint 0.
+NEW IN 2.6.0.0
+- Cross-highlight: prior, target, secondary KPIs and trend use the highlights.
+- More than 5,000 rows: fetchMoreData (window 5000, max 20 segments); one
+  renderingFinished per update; warning icon if rows remain.
+- Format mode: clicks reach the subselection helper; more subselectables.
+- Font pickers, sizes in pt. npm audit 0, eslint 0.
 
 SOURCE CODE
 github.com/tinocallarisa-web/kpi-card-pro, branch "certification". Public.
@@ -34,7 +34,7 @@ Multiples: one card). Intentional, not missing gating.
 
 ALSO TEST
 - Setup guide in edit mode; format mode: click a part to format it.
-- Resize to 160x90: number shrinks, never cut.
+- Resize to 160x90: the card shrinks as a whole, never cut.
 - Keyboard: Tab, arrows between cards; on the trend, arrows and Enter.
 
 RENDERING EVENTS

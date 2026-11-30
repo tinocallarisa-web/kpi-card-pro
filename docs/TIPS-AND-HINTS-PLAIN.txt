@@ -1,4 +1,4 @@
-KPI CARD PRO 2.5 — TIPS & HINTS (versión para pegar)
+KPI CARD PRO 2.6 — TIPS & HINTS (versión para pegar)
 ================================================================
 Los text boxes de Power BI no soportan tablas markdown: al pegar se pierde
 el formato. Esta versión usa listas con puntos guía, que sobreviven al
@@ -119,12 +119,17 @@ TIPS & BEST PRACTICES
 - For costs or effort, switch on Invert (lower is better) in Variance.
 - In Trend, use a real date column: a month stored as text sorts
   alphabetically.
-- Small visual? The number shrinks to stay whole and the extras step
-  aside — trend first. Make it taller to bring them back.
-- Big visual? A single card sizes its number to fill it, until you set
-  Main value > Font size.
-- In format mode, click the number, the label, the trend line or the card
-  to format it right there.
+- Small visual? The whole card shrinks by the same factor, down to 40 %;
+  only then do the extras step aside — trend first.
+- Big visual? The number keeps its size (28 pt, like a native card).
+  Set Main value > Font size to make it bigger.
+- Too much space around the card? Lower General > Properties > Padding:
+  that space is the visual's container.
+- Click a bar in another visual: every figure on the card (prior, target,
+  variance, secondary KPIs, trend) shows the highlighted part.
+- In format mode (double-click the visual), click the number, the label,
+  Prior & Target, the Secondary KPIs, the trend line or the card to
+  format it right there.
 - Right-click a card for the Power BI context menu (drill-through, export).
 
 

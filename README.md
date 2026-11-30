@@ -6,7 +6,7 @@
 
 [![AppSource](https://img.shields.io/badge/AppSource-Published-0078D4?logo=microsoft)](https://marketplace.microsoft.com/en-us/product/tino_callarisa.kpicard-pro?tab=Overview)
 [![Power BI API](https://img.shields.io/badge/API-5.11.0-yellow)](https://github.com/microsoft/powerbi-visuals-api)
-[![Version](https://img.shields.io/badge/version-2.5.0.0-brightgreen)](pbiviz.json)
+[![Version](https://img.shields.io/badge/version-2.6.0.0-brightgreen)](pbiviz.json)
 [![License](https://img.shields.io/badge/License-Proprietary-red)](https://tinocallarisa-web.github.io/kpi-card-pro/terms.html)
 
 📖 **[Documentation & Support](https://tinocallarisa-web.github.io/kpi-card-pro/support.html)** ·
@@ -81,14 +81,14 @@ Power BI shows its licence notification. Reading view shows the free result.
 ## Formatting pane reference
 
 - **Card** — Background, Border Colour · *(Pro)* Border Width, Border Radius, Padding, Drop Shadow
-- **Main Value** — Font family, size, bold, colour, display units, decimal places · *(Pro)* Prefix, Suffix
+- **Main Value** — Font family, size (pt), bold, colour, display units, decimal places · *(Pro)* Prefix, Suffix
 - **Label (single card)** — Show, font family, size, bold, colour
 - **Variance** — Show, invert, percentage points for % measures, show arrow, font size · *(Pro)* positive / negative / neutral colours, Show as Pill
 - **Color rules (Pro)** — Show, compare with target, prior or the value itself, lower and upper threshold, lower is better, colours, apply to the value, an accent bar, the background or the border, show status text
 - **Style template** — Report theme (default), Classic, Clean, Bold, Minimal, Soft, Midnight; Pro: Boardroom, Ledger, Editorial, Signal, Aurora, Terrace; setup guide on or off
 - **Prior & Target** — Show, font family, size, colour
 - **Value & comparison (Pro)** — Value shows (total, latest point, last N points), window size, compare against, show period label
-- **Secondary KPIs (Pro)** — Show, position (auto / right / bottom), min width beside value, show variance, text sizes and colours
+- **Secondary KPIs (Pro)** — Show, position (auto / right / bottom), min width beside value (small multiples), show variance, font family, text sizes and colours
 - **Image** — Show, height, corner radius
 - **Trend (Pro)** — Show, position (bottom / right / auto), chart type, colour, line width, area opacity, height, last-point marker, target line and colour
 - **Small Multiples (Pro)** — Columns, space between panels, category title font, alignment, size, bold, colour

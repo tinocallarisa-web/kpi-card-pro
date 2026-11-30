@@ -1,4 +1,4 @@
-# KPI Card Pro 2.5 — Tips & Hints (Sample File)
+# KPI Card Pro 2.6 — Tips & Hints (Sample File)
 
 Copia estos textos como Text Boxes en Power BI Desktop dentro del archivo .pbix de muestra.
 Crea una página llamada "Tips & Hints" o "How to use" y añade un bloque por sección.
@@ -102,9 +102,11 @@ view shows the free result.
 - **Auto** display units handle values from hundreds to billions.
 - For costs or effort, switch on **Invert (lower is better)** in Variance.
 - In **Trend**, use a real date column: a month stored as text sorts alphabetically.
-- Small visual? The number shrinks to stay whole and the extras step aside — trend first.
-- Big visual? A single card sizes its number to fill it, until you set *Main value → Font size*.
-- In format mode, click the number, the label, the trend line or the card to format it right there.
+- Small visual? The whole card shrinks by the same factor, down to 40 %; only then do the extras step aside — trend first.
+- Big visual? The number keeps its size (28 pt, like a native card). Set *Main value → Font size* to make it bigger.
+- Too much space around the card? Lower *General → Properties → Padding*: that space is the visual's container.
+- Click a bar in another visual: every figure on the card — prior, target, variance, secondary KPIs, trend — shows the highlighted part.
+- In format mode (double-click the visual), click the number, the label, Prior & Target, the Secondary KPIs, the trend line or the card to format it right there.
 - Right-click a card for the Power BI context menu (drill-through, export data).
 
 ---

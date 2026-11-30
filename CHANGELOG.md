@@ -2,25 +2,48 @@
 
 ## [2.6.0.0] — unreleased
 
-### Changed
-- **Small cards shrink instead of hiding.** When the card is too small for everything, the number, label, variance,
-  prior/target, secondary KPIs and trend line shrink together (text never below 8 px, the number never below 12 px)
-  before anything is hidden. On a single card, items are hidden only if even that is not enough, in the usual order
-  (trend, prior/target, secondary KPIs, status, variance, label), and they come back if they fit again. With room to
-  spare, the chosen sizes are used, so saved reports look the same.
-- **Small multiples scale down as a whole.** When the cards do not fit, every card is scaled down by the same amount,
-  keeping its layout exactly as designed (image, number, variance, prior/target, trend line and secondary KPIs, in the
-  same places and proportions), so nothing is hidden and the scroll bar goes away. If the cards do not fit even at
-  40 % (many cards in a small visual), they stay at 40 % and the grid scrolls.
-- **The card layout is kept at any size.** With secondary KPIs, each card is laid out at a reference width (the
-  minimum width of the right-hand column with Position Auto or Right, 300 px with Bottom) and scaled into its cell.
-  Making the visual narrower no longer moves the secondary KPIs from the right to the bottom, switches them from a row
-  to a list, or drops the right-hand column.
-
 ### Fixed
-- In small cards, the label could be **cut off at the top** or squashed to nothing, and prior/target could overlap the
-  secondary KPIs: the card centres its content, so the overflow went upwards where it was not detected.
-- When the trend line got shorter, its drawing kept the full height and spilled over the secondary KPIs.
+- **Cross-highlighting compared the highlighted value with the whole total.** Click a bar of another visual (one
+  country, say) and the big number showed that country, but Prior, Target, the Secondary KPIs and the trend line kept
+  the total of all countries, so the variance was wrong (a country with +1 % could read −78 %). Every figure on the card
+  now comes from the highlighted part. *Also in 2.5; reports change only while something is highlighted.*
+- **Format on the canvas did not respond to clicks.** In format mode a click on the number, the label or the trend did
+  nothing, because the card's own click handling stopped it before Power BI could see it. It now selects the element;
+  *More options* opens its card in the Format pane. Prior & Target, Secondary KPIs, the image and the status text can
+  now be selected and formatted the same way.
+- **The Pro preview watermark stayed after undoing a change.** Setting a Pro option under *Card* (border width,
+  radius, padding, shadow) and putting it back to its default kept the watermark until *Reset to default*. A value equal
+  to the default no longer counts as using Pro.
+- **Large grids could still lose rows.** Above 5,000 rows (for example 14 cards with a daily trend over two years) the
+  visual now asks Power BI for the rest, about 100,000 rows in all. If Power BI still holds some back, the visual's header shows
+  Power BI's warning icon instead of silently drawing incomplete cards.
+- **The setup guide appeared on every card of a report already built.** It now opens only on a visual you have just
+  added, or when you turn it on under *Style template → Setup guide*.
+- In small cards the label could be cut off at the top, prior/target could overlap the Secondary KPIs, the trend line
+  could spill over them, and the end dot of the trend could fall off the line.
+
+### Changed
+- **Fonts and sizes work like the native visuals.** *Main value, Label, Prior & Target* and *Secondary KPIs* have
+  Power BI's font picker, and sizes are in points: a KPI card and a native card at 28 pt show the same number side by
+  side. Defaults: number 28 pt, label 12 pt, the secondary figures 9 to 12 pt — the card looks as before. *A size you had typed yourself is
+  now read as points and looks about a third larger.* *Secondary KPIs* gain their own font, applied to the name and the
+  number.
+- **The number no longer grows to fill a single card.** It uses the size you set (28 pt by default), the same as in
+  Small Multiples and as a native card, and only shrinks when it does not fit. *Reports that never set a size will show
+  a smaller number on large visuals:* set *Main value → Font size* to make it bigger.
+- **Small cards shrink as a whole before anything is hidden** — in a single card and in Small Multiples alike, by the
+  same factor: text, trend line and image keep their proportions, down to 40 %. Only below that is anything withdrawn
+  from a single card (trend first); a grid that does not fit even at 40 % scrolls.
+- **The layout stays put when you resize.** Small Multiples keep the same arrangement at any size: making the visual
+  narrower no longer moves the Secondary KPIs below or drops them; the cards scale down instead.
+- **Secondary KPIs on a single card appear without stretching the visual.** With *Position Auto* or *Right*, the card is
+  laid out as a 320 px card and scaled to the visual, as in a grid, so they show beside the value at any size.
+  *Min width beside value* now applies only to Small Multiples. They sit against the right edge, with the trend line
+  closer to them.
+- **The trend line keeps to the width of the figures** instead of stretching alone when the visual is widened, sits at
+  the foot of the card, and is at the same height in every card of a grid.
+- **Trend → Position Auto** also puts the trend on the right on wide, short cards (width at least twice the height,
+  from 260 px), unless the card has Secondary KPIs. The default is still *Bottom*.
 
 ## [2.5.0.0] — 2026-11
 

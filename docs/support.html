@@ -179,7 +179,7 @@
 
 <div class="wrap">
 
-  <div class="verpill">Visual v2.5.0.0 &nbsp;·&nbsp; docs updated 19 Nov 2026 &nbsp;·&nbsp; <a href="changelog.html">what's new</a></div>
+  <div class="verpill">Visual v2.6.0.0 &nbsp;·&nbsp; docs updated 30 Nov 2026 &nbsp;·&nbsp; <a href="changelog.html">what's new</a></div>
 
   <p class="lead"><strong>A KPI card that puts the answer on the card:</strong> the value, its variance, the target, a trend
   line and a status that says on track, warning or off track. Add a category and the single card becomes a grid of up to
@@ -190,15 +190,21 @@
   <strong>12 panel languages</strong> · the report's theme and 12 style templates · a layout that adapts to the size of the visual.</p>
 
   <!-- What's new -->
-  <h2 id="whatsnew">What's new in 2.5.0.0</h2>
+  <h2 id="whatsnew">What's new in 2.6.0.0</h2>
   <div class="card">
     <ul>
-      <li><strong>New Pro preview watermark</strong>, the same across TCViz visuals: “Pro preview” and the Pro features in use,
-      centred, without covering your data. It only appears while you edit without a licence.</li>
-      <li><strong>Filtering explained:</strong> the example report opens on a <em>Filter out</em> page (click a card, the bar chart
-      filters) and a <em>Trend</em> page (click a point, the table filters). See <a href="#interaction">Selecting and filtering</a>.</li>
-      <li>Conditional formatting (fx) works as before; dependencies updated. Full list in the <a href="changelog.html">changelog</a>.</li>
+      <li><strong>Cross-highlighting is right on every figure.</strong> Click a bar of another visual and Prior, Target, the
+      Secondary KPIs and the trend line now follow the highlighted part, as the number already did, so the variance is the
+      highlighted one.</li>
+      <li><strong>Fonts and sizes like the native visuals:</strong> Power BI's font picker, sizes in points (28 pt number,
+      12 pt label by default), and a font of their own for the Secondary KPIs. <em>A size you had typed before now looks
+      about a third larger.</em></li>
+      <li><strong>Small cards shrink as a whole</strong>, single or in a grid, by the same factor; the number no longer grows to fill
+      a single card. Secondary KPIs show beside the value without stretching the visual.</li>
+      <li><strong>Format on the canvas responds to clicks</strong>, now also on Prior &amp; Target, Secondary KPIs, the image and the
+      status. Grids above 5,000 rows load in full, and the setup guide opens only on a visual you have just added.</li>
     </ul>
+    <p>Full list in the <a href="changelog.html">changelog</a>.</p>
   </div>
 
   <!-- Video -->
@@ -217,8 +223,8 @@
     <h3>3. Follow the setup guide</h3>
     <p>While you edit, a small panel inside the visual lists the optional fields — Prior period, Target, Trend, Small
     multiples — ticks each one as you add it, and then lets you pick a style template with one click. Close it with
-    <strong>✕</strong> or <strong>Finish</strong>; reopen it from <em>Format → Style template → Setup guide</em>. It never appears in
-    reading view.</p>
+    <strong>✕</strong> or <strong>Finish</strong>; reopen it from <em>Format → Style template → Setup guide</em>. It opens by itself only
+    on a visual you have just added, never on the cards of a report already built, and never in reading view.</p>
   </div>
 
   <!-- Field wells -->
@@ -285,9 +291,12 @@
   <!-- Secondary KPIs -->
   <h2 id="secondary">Secondary KPIs (Pro)</h2>
   <div class="card">
-    <p>Up to three supporting measures with their own variance. <strong>Right</strong> puts them in a column beside the value,
-    <strong>Bottom</strong> below it (in a row when they fit, otherwise a list), <strong>Auto</strong> chooses by width. With the trend on the right they go below. In small
-    multiples every card uses the same layout, so they stay comparable.</p>
+    <p>Up to three supporting measures with their own variance. <strong>Right</strong> puts them in a column against the right
+    edge of the card, <strong>Bottom</strong> below the value (in a row when they fit, otherwise a list), <strong>Auto</strong> beside the value
+    whenever they fit. On a single card the column is laid out as on a 320 px card and scaled to the visual, so it shows at
+    any size without stretching the visual. In small multiples every card uses the same layout, so they stay comparable;
+    there, <em>Min width beside value</em> decides when Auto moves them below. They have their own font, size and colours
+    for the name and the number.</p>
   </div>
 
   <!-- Templates -->
@@ -322,22 +331,28 @@
   <h2 id="size">Small and narrow visuals</h2>
   <div class="card">
     <ul>
-      <li>The main number <strong>shrinks to fit</strong> instead of being cut off. In a grid, all cards share the size of the one that needs it most.</li>
+      <li>The number uses the size you set (28 pt by default), the same on a single card, in a grid and on a native card.</li>
+      <li>When the content does not fit, the <strong>whole card shrinks</strong> — text, trend line and image by the same factor, down to
+      40 % — so its layout never changes. A grid scales all its cards by the same amount and only scrolls if they do not fit
+      even at 40 %.</li>
       <li>Small Multiples <em>Columns</em> is a maximum: when the cards would be narrower than about 150 px, fewer columns are used.</li>
-      <li>When a single card is too short, the extras are withdrawn in this order: trend, prior/target line, secondary KPIs,
-      status text, variance and label. The number always stays.</li>
+      <li>Only when a single card does not fit even at 40 % are the extras withdrawn, in this order: trend, prior/target line,
+      secondary KPIs, status text, variance and label. The number always stays.</li>
+      <li>The trend line is as wide as the figures above it, and sits at the foot of the card — at the same height in every card of a grid.</li>
     </ul>
   </div>
 
   <!-- Format pane -->
   <h2 id="format">Format pane</h2>
   <div class="card">
-    <p>Settings that need a licence carry (Pro) in their name. In <strong>format mode</strong> you can also click the number, the label,
-    the variance, the trend line or the card itself to format it right there.</p>
+    <p>Settings that need a licence carry (Pro) in their name. In <strong>format mode</strong> (double-click the visual) you can also
+    click the number, the label, the variance, Prior &amp; Target, the Secondary KPIs, the trend line, the image, the status text
+    or the card itself to format it right there; <em>More options</em> opens its card in the Format pane. Fonts use Power BI's
+    font picker and sizes are in points, as in the native visuals.</p>
     <ul>
       <li><strong>Style template</strong> — template, setup guide.</li>
       <li><strong>Card</strong> — background, border colour; (Pro) border width, radius, padding, drop shadow.</li>
-      <li><strong>Main Value</strong> — font, size, bold, colour, display units, decimal places; (Pro) prefix and suffix.</li>
+      <li><strong>Main Value</strong> — font, size (pt), bold, colour, display units, decimal places; (Pro) prefix and suffix.</li>
       <li><strong>Label</strong> — show, font, size, bold, colour.</li>
       <li><strong>Variance</strong> — show, invert (lower is better), percentage points for % measures, arrow, size; (Pro) colours and pill.</li>
       <li><strong>Color rules</strong> (Pro) — compare with, thresholds, lower is better, three colours, apply to, status text.</li>
@@ -378,33 +393,36 @@
   <details><summary>After the update the card looks different.</summary><div class="faq-body"><p>Since 2.4 a card with no style of its own follows the report's theme and draws no frame inside the visual's container. Choose <em>Format → Style template → Classic</em> for the previous colours and frame; the padding stays tighter unless you set your own (Pro).</p></div></details>
   <details><summary>My percentage shows “pp” in the variance.</summary><div class="faq-body"><p>A measure formatted as a percentage varies in points: 25% to 27% is ▲ 2.0 pp, not ▲ 8%. For the relative change, turn off <em>Variance → Percentage points for % measures</em>.</p></div></details>
   <details><summary>With a Trend, a percentage is empty.</summary><div class="faq-body"><p>The card uses the total Power BI calculates for each card, because adding up monthly percentages gives a wrong figure. If Power BI sends no total, the card leaves the percentage out. Without a Trend field the card shows the measure directly.</p></div></details>
-  <details><summary>I chose Right and the trend stays below.</summary><div class="faq-body"><p>Below 260 px of card width the trend stays below the figures, because beside them neither would be readable. <em>Auto</em> moves it to the right from 360 px.</p></div></details>
+  <details><summary>I chose Right and the trend stays below.</summary><div class="faq-body"><p>Below 260 px of card width the trend stays below the figures, because beside them neither would be readable. <em>Auto</em> moves it to the right from 360 px, or on a card at least twice as wide as it is tall — but never when the card has Secondary KPIs, which take that side.</p></div></details>
   <details><summary>Last N points does not change my percentage.</summary><div class="faq-body"><p>Last N points adds up the points, and percentages cannot be added: a percentage keeps the total of the period. Use <em>Latest point</em>, or a measure that computes the rolling figure.</p></div></details>
   <details><summary>My percentage shows as 0.3.</summary><div class="faq-body"><p>The card uses the format of the measure in your model. Format the measure as a percentage (Measure tools → Format → Percentage) and the card shows 30%. Do not add a “%” suffix to a raw ratio: it would read 0.3%.</p></div></details>
   <details><summary>The card shows a different number of decimals from my measure.</summary><div class="faq-body"><p>Check <em>Main Value → Decimal places</em>: once you change it, it overrides the measure's format. With display units (K, M) the decimals are chosen to fit the scaled number.</p></div></details>
   <details><summary>Conditional formatting (fx): where does it work?</summary><div class="faq-body"><p>The fx button is on <em>Main value → Color</em> and <em>Card → Background color</em> (Pro): rules, gradient or field value. Power BI evaluates the rule <strong>card by card in Small Multiples</strong>. On a single card Power BI does not pass the result of a rule to custom visuals, so there use <strong>Color rules</strong> (Pro): thresholds on the target, the prior period or the value itself, applied to the number, an accent bar, the background or the border.</p></div></details>
   <details><summary>A gradient (fx) paints every card with the maximum colour.</summary><div class="faq-body"><p>With a <strong>Trend</strong> field, Power BI works out <em>Lowest value</em> and <em>Highest value</em> over the periods (each month), not over the cards, so every card total sits above the "highest value". Set <em>Minimum</em> and <em>Maximum</em> to <strong>Number</strong> and type the range of your card totals (for example 2,000,000 and 11,000,000). Without Trend, Lowest and Highest value work over the cards as they are. Rules with fixed thresholds are not affected.</p></div></details>
-  <details><summary>The number is very large, or I want a fixed size.</summary><div class="faq-body"><p>A single card sizes its number to the visual until you choose one yourself. Set <em>Main value → Font size</em> and that size is kept exactly; <em>Reset to default</em> brings back the automatic size. In a grid every card uses the size of the one that needs it most.</p></div></details>
+  <details><summary>The number is too small on a large card, or too large.</summary><div class="faq-body"><p>Since 2.6 the number uses <em>Main value → Font size</em> (28 pt by default), in points like the native Card, and no longer grows to fill a single card. Set the size you want; the card only shrinks it, with everything else, when it does not fit.</p></div></details>
+  <details><summary>After 2.6 my text looks larger.</summary><div class="faq-body"><p>Sizes are now in points, like the native visuals. A size you had typed yourself (for example 20) is now 20 pt, about a third larger than before. Lower it, or click <em>Reset to default</em>.</p></div></details>
+  <details><summary>There is too much space around the card.</summary><div class="faq-body"><p>Part of it is the visual's container, not the card: lower <em>Format → General → Properties → Padding</em>, and the space between title and card under <em>General → Title</em>. The card's own padding is under <em>Card → Padding</em> (Pro).</p></div></details>
+  <details><summary>When I click a bar in another visual, which figures change?</summary><div class="faq-body"><p>All of them: the number, Prior, Target, the variance, the Secondary KPIs and the trend line show the highlighted part. In a grid, the cards outside the selection dim.</p></div></details>
   <details><summary>The color rules do not appear.</summary><div class="faq-body"><p>They need <em>Show</em> on, a target (or a prior period, if you compare with it — not needed for <em>Value itself</em>) and a licence, or edit mode, where they are drawn under the Pro preview watermark.</p></div></details>
   <details><summary>How do I filter other visuals from the card?</summary><div class="faq-body"><p>Bind a category to <strong>Small Multiples</strong> and click a card: the other visuals on the page filter by that category and the other cards dim. Bind a date to <strong>Trend</strong> and click a point of the line: the page filters by that period (and that card). Ctrl+click adds; clicking empty space clears. A single card with no Small Multiples and no Trend has no category to filter by, like the native Card. Without a licence, edit mode draws Small Multiples and Trend under the Pro preview watermark and the clicks work there too. The example report shows both on its first two pages.</p></div></details>
   <details><summary>How do I filter the report by one month?</summary><div class="faq-body"><p>Bind a date to Trend and click that point of the line, or move to it with the arrow keys and press Enter. Ctrl+click adds more months; clicking empty space clears.</p></div></details>
   <details><summary>Clicking a single card does nothing.</summary><div class="faq-body"><p>A single card has no category to filter by, like Power BI's own card. Add a field to Small Multiples to filter by card, or to Trend to filter by period.</p></div></details>
-  <details><summary>The setup guide is in the way. How do I hide it — or get it back?</summary><div class="faq-body"><p>Click ✕ or Finish. It only shows while you edit and never in reading view. To bring it back: <em>Format → Style template → Setup guide</em>.</p></div></details>
+  <details><summary>The setup guide is in the way. How do I hide it — or get it back?</summary><div class="faq-body"><p>Click ✕ or Finish. It opens by itself only on a visual you have just added, only while you edit and never in reading view. To bring it back: <em>Format → Style template → Setup guide</em>.</p></div></details>
   <details><summary>I chose a template and some of my colours did not change.</summary><div class="faq-body"><p>That is on purpose: a template only fills settings you have not changed yourself. Reset a setting (the circular arrow in the Format pane) and the template's value applies.</p></div></details>
-  <details><summary>The number got smaller, or the trend line disappeared.</summary><div class="faq-body"><p>The visual is smaller than the content. The number shrinks to stay whole, and on a short card the extras are withdrawn — trend first. Make the visual taller or lower <em>Trend → Height</em>.</p></div></details>
-  <details><summary>My secondary KPIs moved below the value, or disappeared.</summary><div class="faq-body"><p>With <em>Position: Auto</em> they move below when the card is narrower than <em>Min width beside value</em>, and switch to a list when the figures do not fit in a row. With <em>Right</em> they are withdrawn below that width. Lower the minimum width, use fewer columns, or choose Bottom.</p></div></details>
+  <details><summary>Everything got smaller, or the trend line disappeared.</summary><div class="faq-body"><p>The visual is smaller than the content, so the whole card shrinks by the same factor, down to 40 %. Only below that does a single card withdraw the extras — trend first. Make the visual larger or lower <em>Trend → Height</em>.</p></div></details>
+  <details><summary>My secondary KPIs moved below the value, or disappeared.</summary><div class="faq-body"><p>On a single card they stay beside the value at any size: the card shrinks as a whole instead. In small multiples, with <em>Position: Auto</em> they move below when the cards are narrower than <em>Min width beside value</em> and switch to a list when the figures do not fit in a row; with <em>Right</em> they are withdrawn below that width. Lower the minimum width, use fewer columns, or choose Bottom.</p></div></details>
   <details><summary>My image does not appear.</summary><div class="faq-body"><p>The Image well only accepts Base64 data URIs (<code>data:image/png;base64,…</code>). A link to an image on a web server is rejected on purpose: honouring it would make the visual fetch from the network, which it never does. Set the field's aggregation to <em>First</em>.</p></div></details>
   <details><summary>I added a field to Small Multiples and still see one card.</summary><div class="faq-body"><p>Small Multiples is a Pro feature. Without a licence it is drawn working only in edit mode, with the first five cards, under the Pro preview watermark; in reading view the first category renders and Power BI shows its licence notification.</p></div></details>
   <details><summary>I bought Pro but the Pro features do not appear.</summary><div class="faq-body"><p>The licence is checked after the card first paints, so for a moment the free result shows; it re-renders a second later. If it persists, check you are signed in with the account that holds the licence and that it is assigned in the Microsoft 365 admin center.</p></div></details>
   <details><summary>The variance shows the wrong direction.</summary><div class="faq-body"><p>For metrics where lower is better — cost, defects, churn — switch on <em>Variance → Invert</em> (free), and <em>Lower is better</em> in Color rules if you use them.</p></div></details>
-  <details><summary>The Format pane is in English.</summary><div class="faq-body"><p>It follows the language of Power BI Desktop (File → Options → Regional settings) or of the Service. Twelve languages are included; others fall back to English.</p></div></details>
+  <details><summary>The Format pane is in English, or numbers use a dot instead of a comma.</summary><div class="faq-body"><p>Both follow the language of Power BI Desktop (File → Options and settings → Options → Global → Regional settings → Application language; restart Desktop) or of the Service, not the language of the model. Twelve languages are included; others fall back to English. The KPI writes numbers exactly as a native table next to it.</p></div></details>
   <details><summary>Does the visual send my data anywhere?</summary><div class="faq-body"><p>No. Everything is calculated and drawn inside Power BI and the visual makes no network calls of any kind. The only host API it uses is Microsoft's licence check, which carries no report data. See the <a href="privacy.html">Privacy Policy</a>.</p></div></details>
   <details><summary>Does it work in Power BI Service and mobile?</summary><div class="faq-body"><p>Yes: Desktop, Service, Embedded and the mobile apps. Where Power BI cannot read licences, such as Publish to Web, embedding or export, the free result is drawn.</p></div></details>
   <details><summary>How is the variance calculated?</summary><div class="faq-body"><p>(Value − Prior period) ÷ |Prior period|, shown as a percentage with an arrow; a measure formatted as a percentage shows the difference in points instead. When the prior period is zero or blank no percentage is shown, because a change from nothing has no meaningful ratio. <em>Variance → Invert</em> swaps the colours for metrics where lower is better.</p></div></details>
   <details><summary>Do I need DAX or a date table to compare with the previous period?</summary><div class="faq-body"><p>No, if you bind a date field to <strong>Trend</strong> (Pro): the card reads the comparison off the series it draws. <em>Value &amp; comparison → Value shows</em> chooses what the number shows — the <strong>total</strong> of the period, the <strong>latest point</strong> (against the one before, or the same point a year earlier) or the <strong>last N points</strong> against the N before them — and the card prints what it compares, such as “Dec 2025 vs Nov 2025”. Without Trend, put any prior-period measure you already have in <strong>Prior Period</strong>.</p></div></details>
   <details><summary>How do I show a target?</summary><div class="faq-body"><p>Drag the target measure to <strong>Target</strong>. The card shows it under the value, the trend line draws it period by period as a dashed line, and Color rules (Pro) can compare the value with it as % achieved.</p></div></details>
-  <details><summary>How many cards can Small Multiples show?</summary><div class="faq-body"><p>Up to 50 with Pro, one per category value; the free version shows one card. Columns adapt to the width: below about 150 px per card fewer columns are used, and the grid scrolls when there are more cards than fit.</p></div></details>
-  <details><summary>Can I show three KPIs next to the headline?</summary><div class="faq-body"><p>Yes: up to three measures in <strong>Secondary KPIs</strong> (Pro), each with its own variance when you add its prior in <strong>Secondary KPIs prior</strong> — paired by position, the first prior with the first KPI. They move below the value, or step aside, before they squeeze the headline.</p></div></details>
+  <details><summary>How many cards can Small Multiples show?</summary><div class="faq-body"><p>Up to 50 with Pro, one per category value; the free version shows one card. Columns adapt to the width: below about 150 px per card fewer columns are used. When the cards do not fit they all scale down together, and the grid scrolls only if they do not fit even at 40 %. Large grids with a daily trend (more than 5,000 rows) load in full; if Power BI holds rows back, a warning icon appears in the visual's header.</p></div></details>
+  <details><summary>Can I show three KPIs next to the headline?</summary><div class="faq-body"><p>Yes: up to three measures in <strong>Secondary KPIs</strong> (Pro), each with its own variance when you add its prior in <strong>Secondary KPIs prior</strong> — paired by position, the first prior with the first KPI. On a single card they stay beside the value and the whole card scales; in a grid they move below the value, or step aside, before they squeeze the headline.</p></div></details>
   <details><summary>Can I add a logo or a flag?</summary><div class="faq-body"><p>Yes, with a text measure in <strong>Image</strong> that returns a Base64 image (<code>data:image/png;base64,…</code>). Links to images on a web server are rejected on purpose: the visual never loads anything from outside your report.</p></div></details>
   <details><summary>Do bookmarks keep my selection?</summary><div class="faq-body"><p>Bookmarks keep the card or the trend points you selected and the filters of the page. Like every Power BI visual, they do not keep formatting.</p></div></details>
   <details><summary>Can I use it with the keyboard and a screen reader?</summary><div class="faq-body"><p>Yes. Tab enters the visual, arrow keys and Home/End move between cards, Enter or Space selects; clicking empty space clears. The trend line works as a slider: arrow keys step through the points, each one announced, and Enter filters by it. Screen readers hear the whole card — value, period, variance, target and status.</p></div></details>

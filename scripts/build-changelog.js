@@ -36,6 +36,7 @@ function inline(s) {
 const lines = fs.readFileSync(MD, "utf8").split(/\r?\n/);
 const out = [];
 let inList = false;
+let enRelease = false;
 
 const closeList = () => { if (inList) { out.push("    </ul>"); inList = false; } };
 
@@ -46,6 +47,8 @@ for (const raw of lines) {
     if (m) {
         closeList();
         const actual = m[1] === version;
+        if (enRelease) out.push("    </div>");   // cada release se cierra antes de abrir la siguiente (quedaban anidadas)
+        enRelease = true;
         out.push("    <div class=\"rel\">");
         out.push("      <div class=\"rel-head\">");
         out.push(`        <span class="rel-ver">${esc(m[1])}</span>`);
@@ -85,7 +88,8 @@ for (const raw of lines) {
 closeList();
 
 // Cierra el último bloque de release.
-const body = out.join("\n") + "\n    </div>";
+// Cursiva *así* al final, con las líneas de continuación ya unidas: una cursiva puede ocupar dos líneas del .md.
+const body = (out.join("\n") + "\n    </div>").replace(/\*([^*\s<>][^*<>]*?)\*/g, "<em>$1</em>");
 
 const html = `<!DOCTYPE html>
 <html lang="en">
