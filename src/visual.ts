@@ -3453,16 +3453,26 @@ export class Visual implements IVisual {
         if (abajo.some(r => !encajaAbajo(r) || !numerosCaben(r))) {
             const prueba = this.aLaDerecha;
             this.aLaDerecha = null;
+            const unica = !root.querySelector(".kpi-grid");
             if (prueba && prueba()) {
                 // A la derecha solo se quedan si no recortan el número ni ninguno de los suyos.
                 const col = root.querySelector(".kpi-secondary-col") as HTMLElement | null;
                 const valor = root.querySelector(".kpi-value") as HTMLElement | null;
                 const malos = !col || (!!valor && recortado(valor))
                     || (Array.from(col.querySelectorAll(".kpi-sec-value")) as HTMLElement[]).some(n => recortado(n));
-                if (malos && col) col.remove();
-            } else {
+                if (malos && col) {
+                    // Vuelven abajo tal como estaban.
+                    const fila = col.parentElement as HTMLElement;
+                    const celda = fila.firstElementChild as HTMLElement;
+                    fila.replaceWith(celda);
+                    for (const r of abajo) celda.parentElement?.appendChild(r);
+                }
+            } else if (!unica) {
                 for (const r of abajo) r.remove();
             }
+            // Tarjeta única: abajo se quedan y fitToSize() encoge todo el texto junto antes de retirar nada (norma
+            // 2.6; Tino, 30-11: "para que aparezca el secondary lo tengo que estirar demasiado, se tendría que añadir").
+            // Antes se retiraban aquí, a tamaño completo, sin probar a encoger.
         }
     }
 
