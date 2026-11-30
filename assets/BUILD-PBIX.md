@@ -129,7 +129,7 @@ Add text boxes with the following content:
 1. **Sparkline requires Category** — Add a date/time column to the Category field well to enable the sparkline trend chart.
 2. **Multiple metrics** — Drop multiple measures into the Value field well. Upgrade to Pro to see all 6 at once.
 3. **Variance inversion** — For cost metrics where "lower is better," enable *Invert (Lower is Better)* in the Variance settings.
-4. **High Contrast** — Enable *Accessibility → High Contrast Mode* for WCAG-compliant dashboards.
+4. **High Contrast** — Enable *Accessibility → High Contrast Mode* for high-contrast dashboards.
 5. **Context menu** — Right-click anywhere on the visual for Power BI context menu options.
 6. **Cross-filtering** — Click on any metric cell to cross-filter other visuals on the page.
 

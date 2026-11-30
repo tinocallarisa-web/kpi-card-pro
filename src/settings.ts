@@ -414,8 +414,7 @@ class TrendSettings extends FormattingSettingsCard {
 
 // ─── Card: Status (Pro) ──────────────────────────────────────────────────────
 // Estados por umbral (2.1.0.0): el valor como % de una referencia (objetivo o periodo
-// anterior) decide si la tarjeta va bien, en aviso o mal. Es la funcion estrella del
-// competidor directo (Card with States); aqui sale del objetivo que el visual ya tiene.
+// anterior) decide si la tarjeta va bien, en aviso o mal; sale del objetivo que el visual ya tiene.
 
 class StatusSettings extends FormattingSettingsCard {
     show = new formattingSettings.ToggleSwitch({

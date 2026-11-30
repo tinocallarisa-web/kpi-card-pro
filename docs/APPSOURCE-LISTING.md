@@ -50,9 +50,9 @@ Comparing against the previous period normally means a date table, DATEADD and o
 
 The card prints what it compares — "Dec 2025 vs Nov 2025" — so the step back can be checked, not assumed.
 
-THREE KPIs BESIDE THE HEADLINE
+THREE KPIS BESIDE THE HEADLINE
 
-Sales 5.2M means little without margin, orders and average ticket. Up to three Secondary KPIs sit next to the main value, each with its own variance, and step aside before they ever squeeze the headline.
+Sales 5.2M means little without margin, orders and average ticket. Up to three Secondary KPIs sit next to the main value, each with its own variance; when space is short the card scales as a whole instead of squeezing the headline.
 
 WHAT YOU GET
 
@@ -128,7 +128,7 @@ from Partner Center, so correcting it in `pbiviz.json` alone changes nothing.
 Editing this file changes nothing in the offer.
 
 - [ ] Long description (only the "What's new" block changes; the short description does not)
-- [ ] Screenshots unchanged in 2.6
+- [ ] Screenshots: upload again `docs/Infographic.png` and `docs/infographic-styles.png` (2.6: version removed from the footer, Classic named among the free styles, "the card shrinks")
 - [ ] Video field unchanged: `https://www.youtube.com/watch?v=4fP7zYKnhWo` (canonical form only)
 - [ ] Certification notes from `docs/CERTIFICATION-NOTES-SHORT.txt` — the field is cleared on every resubmission
 - [ ] Version 2.6.0.0 is above the one currently published (check Partner Center); 2.5 must be resolved first

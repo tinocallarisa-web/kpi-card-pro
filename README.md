@@ -24,7 +24,9 @@ grows a trend line — and can compare periods by itself, with no date table and
 category to **Small Multiples** and the single card becomes a grid, one card per category. Add up
 to three **Secondary KPIs** to show supporting figures beside the headline.
 
-New in 2.4: follows the report's theme by default; six Pro styles; the trend below or beside the figures; variance
+New in 2.6: cross-highlighting on every figure; fonts and sizes in points like the native visuals; cards that shrink
+as a whole; Secondary KPIs beside the value at any size; more than 5,000 rows. New in 2.5: the shared Pro preview
+watermark. New in 2.4: follows the report's theme by default; six Pro styles; the trend below or beside the figures; variance
 in points for percentages. New in 2.2: click a trend point to filter by that period; selection drawn on the card; six style
 templates; a setup guide inside the visual (edit mode only); format on the canvas; a layout that
 adapts to the size of the visual; screen-reader summaries and keyboard navigation through cards and

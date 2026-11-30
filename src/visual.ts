@@ -614,6 +614,11 @@ export class Visual implements IVisual {
                 VisualFormattingSettingsModel,
                 dataView
             ) as VisualFormattingSettingsModel;
+            // El interruptor de la guía enseña su estado real: sin valor guardado, encendido solo en un visual recién añadido.
+            // Antes salía encendido en cualquier informe montado sin hacer nada; había que apagarlo y encenderlo (auditoría 30-11).
+            if ((dataView?.metadata?.objects as any)?.style?.guide === undefined) {
+                this.formattingSettings.style.guide.value = this.nacioVacio;
+            }
             this.localizeModel();
 
             // lastDataView se asigna ANTES de parsear. attemptedProFeatures() lo lee, y

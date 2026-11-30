@@ -17,8 +17,8 @@ KPI Card Pro — How to use this visual
 1. Add KPI Card Pro to your report page.
 2. Drag a measure to the **Value** field well — the card renders immediately.
 3. Follow the **setup guide** inside the visual: it lists the optional fields, ticks each one as you
-   add it, and lets you pick a style template with one click. It only shows while you edit; reopen it
-   from *Format → Style template → Setup guide*.
+   add it, and lets you pick a style template with one click. It opens by itself on a visual you have just added;
+   in this sample, turn on *Format → Style template → Setup guide*.
 4. Optional fields: **Prior Period** (variance), **Target** (goal and color rules), **Trend** (Pro, a
    date), **Small Multiples** (Pro, a category), **Secondary KPIs** (Pro).
 
@@ -34,6 +34,7 @@ KPI Card Pro — How to use this visual
 | **Trend** (Pro) | A date or ordered period: trend line; click a point to filter by it. |
 | **Small Multiples** (Pro) | One card per category member, up to 50. |
 | **Secondary KPIs** (Pro) | Up to three supporting measures beside the value. |
+| **Secondary KPIs prior** (Pro) | The comparison value of each secondary KPI, paired by position. |
 | **Image** | A Base64 data URI, aggregation *First*. Web links are rejected. |
 | **Tooltips** (Pro) | Extra measures on hover. |
 
@@ -102,7 +103,7 @@ view shows the free result.
 - **Auto** display units handle values from hundreds to billions.
 - For costs or effort, switch on **Invert (lower is better)** in Variance.
 - In **Trend**, use a real date column: a month stored as text sorts alphabetically.
-- Small visual? The whole card shrinks by the same factor, down to 40 %; only then do the extras step aside — trend first.
+- Small visual? The whole card shrinks by the same factor, down to 40 %; only then does a single card withdraw the extras — trend first (a grid scrolls instead).
 - Big visual? The number keeps its size (28 pt, like a native card). Set *Main value → Font size* to make it bigger.
 - Too much space around the card? Lower *General → Properties → Padding*: that space is the visual's container.
 - Click a bar in another visual: every figure on the card — prior, target, variance, secondary KPIs, trend — shows the highlighted part.

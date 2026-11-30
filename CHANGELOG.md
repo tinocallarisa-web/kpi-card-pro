@@ -18,7 +18,8 @@
   visual now asks Power BI for the rest, about 100,000 rows in all. If Power BI still holds some back, the visual's header shows
   Power BI's warning icon instead of silently drawing incomplete cards.
 - **The setup guide appeared on every card of a report already built.** It now opens only on a visual you have just
-  added, or when you turn it on under *Style template → Setup guide*.
+  added, or when you turn it on under *Style template → Setup guide*; that switch now shows whether the guide is on
+  (in a report already built it used to read On while doing nothing).
 - In small cards the label could be cut off at the top, prior/target could overlap the Secondary KPIs, the trend line
   could spill over them, and the end dot of the trend could fall off the line.
 
@@ -38,12 +39,14 @@
   narrower no longer moves the Secondary KPIs below or drops them; the cards scale down instead.
 - **Secondary KPIs on a single card appear without stretching the visual.** With *Position Auto* or *Right*, the card is
   laid out as a 320 px card and scaled to the visual, as in a grid, so they show beside the value at any size.
-  *Min width beside value* now applies only to Small Multiples. They sit against the right edge, with the trend line
+  *Min width beside value* now applies only to Small Multiples, where it is the width each card is laid out at
+  before scaling: it no longer moves the Secondary KPIs below or hides them. With *Position Bottom*, a single card
+  too short for them below puts them beside the value instead of hiding them. They sit against the right edge, with the trend line
   closer to them.
 - **The trend line keeps to the width of the figures** instead of stretching alone when the visual is widened, sits at
   the foot of the card, and is at the same height in every card of a grid.
-- **Trend → Position Auto** also puts the trend on the right on wide, short cards (width at least twice the height,
-  from 260 px), unless the card has Secondary KPIs. The default is still *Bottom*.
+- **Trend → Position Auto** also puts the trend on the right on a wide, short single card (width at least twice the
+  height, from 260 px), unless the card has Secondary KPIs. The default is still *Bottom*.
 
 ## [2.5.0.0] — 2026-11
 

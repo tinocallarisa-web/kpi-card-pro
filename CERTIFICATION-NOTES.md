@@ -144,7 +144,7 @@ padding and drop shadow.
 1. Import the `.pbiviz` (Insert → More visuals → Import from file) and open the sample `.pbix`,
    which includes a "Tips & Hints" page.
 2. **Free, no licence.** A measure in Value renders one card. Add Prior Period and Target: the
-   variance with its arrow and the "Prior: / Target:" line appear. With Small Multiples, click a card: the report cross-filters. A single card has nothing to filter by, like the native Card; with Trend it filters through its points.
+   variance with its arrow and the "Prior: / Target:" line appear. With Small Multiples (Pro; without a licence, in edit mode under the Pro preview watermark), click a card: the report cross-filters. A single card has nothing to filter by, like the native Card; with Trend it filters through its points.
    Right-click: the Power BI context menu opens.
 3. Format the Value measure as a percentage in the model: the card shows it as a percentage, in
    the report's language.
@@ -152,8 +152,9 @@ padding and drop shadow.
    renders working under the "Pro preview" watermark, a banner names the feature, and after about
    10 seconds the Upgrade bar appears. Remove the feature and both go.
 5. Switch to **reading view**: the free result, no watermark; Power BI's own licence notice may appear.
-6. With Small Multiples and 6 columns: the secondary KPIs move below the value — in a list if the
-   figures do not fit in a row — identically on every card, with no horizontal scrollbar.
+6. With Small Multiples, 6 columns and Secondary KPIs, make the visual narrower: every card keeps the
+   same layout and they scale down together (to 40 %), with no horizontal scrollbar; the grid
+   scrolls vertically only below that.
 7. Switch to another report page and back: the state is kept.
 8. With an active plan, the same features render without the watermark.
 

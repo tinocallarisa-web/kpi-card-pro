@@ -18,8 +18,8 @@ GETTING STARTED
 2. Drag a measure to the Value field well — the card renders immediately.
 3. Follow the setup guide inside the visual: it lists the optional fields,
    ticks each one as you add it, and lets you pick a style template with
-   one click. It only shows while you edit; reopen it from
-   Format > Style template > Setup guide.
+   one click. It opens by itself on a visual you have just added; in
+   this sample, turn on Format > Style template > Setup guide.
 4. Optional fields: Prior Period (variance), Target (goal and color rules),
    Trend (Pro, a date: trend line and period comparisons), Small Multiples
    (Pro, a category: one card per item), Secondary KPIs (Pro).
@@ -40,6 +40,8 @@ Trend (Pro) .............. A date or ordered period. Draws the trend line;
                            click a point to filter the report by it.
 Small Multiples (Pro) .... A category. One card per member, up to 50.
 Secondary KPIs (Pro) ..... Up to three supporting measures beside the value.
+Secondary KPIs prior (Pro) The comparison value of each secondary KPI,
+                           paired by position.
 Image (optional) ......... A Base64 data URI (data:image/png;base64,...),
                            aggregation First. Web links are rejected.
 Tooltips (Pro) ........... Extra measures shown on hover.
@@ -120,7 +122,8 @@ TIPS & BEST PRACTICES
 - In Trend, use a real date column: a month stored as text sorts
   alphabetically.
 - Small visual? The whole card shrinks by the same factor, down to 40 %;
-  only then do the extras step aside — trend first.
+  only then does a single card withdraw the extras — trend first (a grid
+  scrolls instead).
 - Big visual? The number keeps its size (28 pt, like a native card).
   Set Main value > Font size to make it bigger.
 - Too much space around the card? Lower General > Properties > Padding:

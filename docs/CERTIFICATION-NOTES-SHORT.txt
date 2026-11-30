@@ -15,7 +15,7 @@ preview watermark; the clicks work there too.
 
 NEW IN 2.6.0.0
 - Cross-highlight: prior, target, secondary KPIs and trend use the highlights.
-- More than 5,000 rows: fetchMoreData (window 5000, max 20 segments); one
+- More than 5,000 rows: fetchMoreData (window 5000, up to 20 more segments); one
   renderingFinished per update; warning icon if rows remain.
 - Format mode: clicks reach the subselection helper; more subselectables.
 - Font pickers, sizes in pt. npm audit 0, eslint 0.
