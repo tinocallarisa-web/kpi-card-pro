@@ -923,6 +923,11 @@ export class Visual implements IVisual {
      * `pointer-events: none`, so it could never be hovered and never appeared.
      */
     /** Diagnostic overlay: what the licence detection actually sees. */
+    /** Diagnóstico de disposición (solo build --debug): qué se decide con los secundarios y por qué. */
+    private traza: string[] = [];
+    private lastMetrics: MetricData[] = [];
+    private tr(m: string): void { if (DBG_LICENSE) this.traza.push(m); }
+
     private dbgOverlay(stage: string): void {
         if (!DBG_LICENSE) return;
         const rows = this.lastDataView?.matrix?.rows;
@@ -966,6 +971,13 @@ export class Visual implements IVisual {
         // this runs, so anything appended now is wiped before it is ever seen.
         // The original badge survived because it was appended to the new tree;
         // this overlay is not part of that tree, so it has to wait for the swap.
+        const sk = this.formattingSettings?.secondaryKpis;
+        lines.unshift(`sec[${stage}] vp=${Math.round(this.viewport.width)}x${Math.round(this.viewport.height)}`
+            + ` show=${sk?.show.value} pos=${String((sk?.position.value as any)?.value ?? sk?.position.value)} min=${sk?.minWidth.value}`
+            + ` items=${(this.lastMetrics?.[0]?.secondary ?? []).filter(k => k.value !== null).length}`
+            + ` prev=${this.previewOf("secondary KPIs")} vfs=${sk?.valueFontSize.value} lfs=${sk?.labelFontSize.value}`
+            + ` secpx=${Array.from(this.container.querySelectorAll(".kpi-sec-value")).map(e => (e as HTMLElement).style.fontSize).join("/")}`
+            + ` | ${this.traza.join(" > ")}`);
         setTimeout(() => this.dbgPaint(lines), 0);
     }
 
@@ -981,8 +993,9 @@ export class Visual implements IVisual {
             this.container.appendChild(box);
         }
         // Solo la línea del fx (lo que se está probando); el resto del diagnóstico de licencia tapaba la tarjeta.
-        const fx = lines.filter(l => l.startsWith("fx meta="));
+        const fx = lines.filter(l => l.startsWith("sec["));
         box.textContent = (fx.length ? fx : lines.slice(0, 2)).join(" · ");
+        box.style.maxHeight = "60%";
     }
 
     /**
@@ -2240,6 +2253,8 @@ export class Visual implements IVisual {
 
     private render(metrics: MetricData[]): void {
         this.coloresContraste();
+        this.traza = [];
+        this.lastMetrics = metrics;
         this.proPreview = this.computePreview();   // solo para el overlay de diagnostico
         // INVARIANT: once real data has been painted, never repaint an empty state.
         // Power BI emits partial updates (e.g. only the Prior Period role, with no
@@ -2367,7 +2382,7 @@ export class Visual implements IVisual {
         // Segunda pasada con el tamaño final: la barra de desplazamiento de la rejilla
         // aparece despues del primer ajuste y estrecha las tarjetas, y un numero que cabia
         // pasaba a salir recortado ("52.6…") sin que nada lo moviera a la lista.
-        requestAnimationFrame(() => { if (root.isConnected) { this.igualarSubFilas(root); this.fitSecondaryColumns(root); this.fitToSize(root); this.tendenciaAlTexto(root); } });
+        requestAnimationFrame(() => { if (root.isConnected) { this.igualarSubFilas(root); this.fitSecondaryColumns(root); this.fitToSize(root); this.tendenciaAlTexto(root); this.dbgOverlay("raf"); } });
         this.dbgOverlay("render");
         // El swap de arriba vacia el contenedor, asi que la marca se reinserta aqui:
         // encenderla sobre un nodo desconectado no pinta nada.
@@ -3090,6 +3105,7 @@ export class Visual implements IVisual {
         void rejilla;
 
         const aside = this.buildSecondaryColumn(metric, hc, anchoRegla, orient);
+        this.tr(`mount ${modo} ancho=${Math.round(ancho)} -> ${orient}${aside ? "" : " NULL"}`);
         if (!aside) { card.appendChild(cell); return; }
 
         if (orient === "bottom") {
@@ -3305,6 +3321,7 @@ export class Visual implements IVisual {
                 e.style.display = e.dataset.disp ?? "";
             }
         });
+        this.tr("fit: retira");
         for (let k = 0; k < orden.length; k++) {
             pon(orden[k], false);
             if (!mejor()) continue;
@@ -3314,6 +3331,7 @@ export class Visual implements IVisual {
                 pon(orden[j], true);
                 if (!mejor()) { pon(orden[j], false); mejor(); }
             }
+            this.tr(`fuera hasta ${orden[k].split(",")[0]}`);
             return;
         }
         altoSpark(0); letra(MIN_F);   // solo queda el número: lo más pequeño permitido
@@ -3473,6 +3491,7 @@ export class Visual implements IVisual {
             if (!!valor && valor.clientWidth > 0 && (unicaTarjeta ? noCabeNiEncogido(valor) : recortado(valor))) return true;
             return (Array.from(col.querySelectorAll(".kpi-sec-value")) as HTMLElement[]).some(n => recortado(n));
         });
+        if (cols.length) this.tr(`der: recorta=${algunaRecorta}`);
         if (algunaRecorta) {
             for (const col of cols) {
                 col.parentElement?.removeChild(col);
@@ -3490,6 +3509,7 @@ export class Visual implements IVisual {
 
         // 3. Lo que quede abajo tiene que caber en todas las tarjetas, a lo ancho y a lo alto
         const abajo = conCaja(todos(".kpi-secondary-row, .kpi-secondary-stack, .kpi-secondary-stack2"));
+        if (abajo.length) this.tr(`abajo: ${abajo.map(r => r.className.replace("kpi-secondary-", "")).join(",")} encaja=${abajo.every(r => encajaAbajo(r) && numerosCaben(r))}`);
         if (abajo.some(r => !encajaAbajo(r) || !numerosCaben(r))) {
             const prueba = this.aLaDerecha;
             this.aLaDerecha = null;
