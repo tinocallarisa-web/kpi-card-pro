@@ -3062,11 +3062,15 @@ export class Visual implements IVisual {
             && (metric.secondary || []).some(k => k.value !== null);
     }
 
+    /** Tarjeta única con los secundarios abajo: los pasa a la derecha (fitSecondaryColumns, último recurso). */
+    private aLaDerecha: (() => boolean) | null = null;
+
     private mountSecondary(card: HTMLElement, cell: HTMLElement, metric: MetricData,
                            hc: boolean, ancho: number, gap: number, rejilla: boolean): void {
         const s = this.formattingSettings.secondaryKpis;
         const modo = String(s.position.value?.["value"] ?? s.position.value ?? "auto");
         const minimo = s.minWidth.value ?? 320;
+        this.aLaDerecha = null;
 
         // Auto y tarjeta estrecha: los secundarios BAJAN, en la tarjeta unica y tambien en
         // la rejilla (Tino, 02-10-2026: con 6 columnas desaparecian). Debajo hay sitio:
@@ -3086,6 +3090,22 @@ export class Visual implements IVisual {
             card.appendChild(cell);
             card.appendChild(aside);
             this.registrarLista(aside, card, metric, hc);
+            // Tarjeta única: si abajo no caben, se prueban a la derecha antes de retirarlos (Tino, 30-11: con
+            // Position = Bottom en una tarjeta baja desaparecían y la tendencia se quedaba con todo el ancho).
+            this.aLaDerecha = rejilla ? null : () => {
+                const der = this.buildSecondaryColumn(metric, hc, 0, "right");
+                if (!der || cell.parentElement !== card) return false;
+                card.querySelectorAll(":scope > .kpi-secondary-row, :scope > .kpi-secondary-stack, :scope > .kpi-secondary-stack2")
+                    .forEach(n => n.remove());
+                const fila = document.createElement("div");
+                fila.style.cssText = `display:flex; flex-direction:row; align-items:stretch; gap:${gap}px; flex:1; min-height:0;`;
+                cell.style.flex = "1 1 auto";
+                cell.style.minWidth = "0";
+                card.insertBefore(fila, cell);
+                fila.appendChild(cell);
+                fila.appendChild(der);
+                return true;
+            };
             return;
         }
 
@@ -3431,7 +3451,18 @@ export class Visual implements IVisual {
         // 3. Lo que quede abajo tiene que caber en todas las tarjetas, a lo ancho y a lo alto
         const abajo = conCaja(todos(".kpi-secondary-row, .kpi-secondary-stack, .kpi-secondary-stack2"));
         if (abajo.some(r => !encajaAbajo(r) || !numerosCaben(r))) {
-            for (const r of abajo) r.remove();
+            const prueba = this.aLaDerecha;
+            this.aLaDerecha = null;
+            if (prueba && prueba()) {
+                // A la derecha solo se quedan si no recortan el número ni ninguno de los suyos.
+                const col = root.querySelector(".kpi-secondary-col") as HTMLElement | null;
+                const valor = root.querySelector(".kpi-value") as HTMLElement | null;
+                const malos = !col || (!!valor && recortado(valor))
+                    || (Array.from(col.querySelectorAll(".kpi-sec-value")) as HTMLElement[]).some(n => recortado(n));
+                if (malos && col) col.remove();
+            } else {
+                for (const r of abajo) r.remove();
+            }
         }
     }
 
