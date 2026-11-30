@@ -2254,6 +2254,7 @@ export class Visual implements IVisual {
     private render(metrics: MetricData[]): void {
         this.coloresContraste();
         this.fAncho = 1;
+        this.fEscala = 1;
         this.traza = [];
         this.lastMetrics = metrics;
         this.proPreview = this.computePreview();   // solo para el overlay de diagnostico
@@ -3347,7 +3348,20 @@ export class Visual implements IVisual {
             if (!im.dataset.h0) { const h = parseFloat(im.style.height); if (!(h > 0)) continue; im.dataset.h0 = String(h); }
             im.style.height = `${Math.max(8, Math.round((parseFloat(im.dataset.h0) || 28) * f))}px`;
         }
+        // Los espacios encogen con la letra, como con el zoom de la rejilla: si no, la tarjeta única se veía con más
+        // hueco entre la tendencia y los secundarios que una de small multiples del mismo tamaño (Tino, 30-11).
+        this.fEscala = f;
+        for (const col of Array.from(root.querySelectorAll(".kpi-secondary-col")) as HTMLElement[]) {
+            if (!col.dataset.pl0) { col.dataset.pl0 = String(parseFloat(col.style.paddingLeft) || 14); }
+            col.style.paddingLeft = `${Math.max(4, Math.round((parseFloat(col.dataset.pl0) || 14) * f))}px`;
+            const fila = col.parentElement;
+            if (fila && fila.style.gap) {
+                if (!fila.dataset.gap0) { fila.dataset.gap0 = String(parseFloat(fila.style.gap) || 16); }
+                fila.style.gap = `${Math.max(4, Math.round((parseFloat(fila.dataset.gap0) || 16) * f))}px`;
+            }
+        }
     }
+    private fEscala = 1;
 
     /** Escala uniforme de las tarjetas de la rejilla (zoom) hasta que entran todas sin desplazamiento; mínimo 0,4. */
     private escalaRejilla(rejilla: HTMLElement): void {
@@ -3447,7 +3461,8 @@ export class Visual implements IVisual {
         // medio. Del espacio libre la tendencia toma lo que pase de HUECO_MAX, con tope de +60 % para que no crezca sola;
         // el resto separa los secundarios, como mucho HUECO_TOPE más (tarjeta muy ancha: lo que sobre queda a la derecha).
         // En small multiples, el mínimo común de todas las tarjetas.
-        const HUECO_MAX = 6, HUECO_TOPE = 24;
+        const k = root.querySelector(".kpi-grid") ? 1 : this.fEscala;   // tarjeta única: los huecos encogen con ella
+        const HUECO_MAX = 6 * k, HUECO_TOPE = 24 * k;
         const columna = (cell: HTMLElement): HTMLElement | undefined => {
             const fila = cell.parentElement;
             const col = fila ? Array.from(fila.children).find(c => c.classList.contains("kpi-secondary-col")) as HTMLElement | undefined : undefined;
