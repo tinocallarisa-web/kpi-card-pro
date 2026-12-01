@@ -1,6 +1,6 @@
 # Changelog — KPI Card Pro
 
-## [2.6.0.0] — unreleased
+## [2.6.0.0] — 2026-12-01
 
 ### Fixed
 - **Cross-highlighting compared the highlighted value with the whole total.** Click a bar of another visual (one
