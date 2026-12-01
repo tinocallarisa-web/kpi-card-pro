@@ -1,15 +1,14 @@
 KPI Card Pro 2.6.0.0 - GUID kpiCardProTCViz
 
 FILTER OUT (1180.2.2.3, flagged on 2.1, 2.4, 2.5) - HOW TO SEE IT
-The visual filters outwards. Open the sample .pbix:
-1. Page 2 "KPI Pro 2": click a Small Multiples card (one per country). The
-   native bar chart beside it filters to that country; other cards dim.
-   Click a point of a card's trend line: the chart filters to that month.
-   Ctrl+click adds; a click on empty space clears.
-2. Page 1 "KPI Pro": click a country card of the Small Multiples visual; the
-   other four KPI cards on the page recalculate for that country.
-3. A single card with no Small Multiples and no Trend has no category to filter
-   by, like the native Card.
+The visual filters outwards. Open the sample .pbix, page 1 "KPI Pro":
+1. Click a card of the large Small Multiples visual (one per country): the
+   native bar chart on the left filters to that country and the single KPI
+   card above recalculates; the other cards dim.
+2. Click a point of the trend line on the single card above: the bar chart
+   filters to that month. Ctrl+click adds; a click on empty space clears.
+3. A card with no Small Multiples and no Trend has no category to filter by,
+   like the native Card.
 Edit mode without a licence draws Small Multiples and Trend under the Pro
 preview watermark; the clicks work there too.
 
