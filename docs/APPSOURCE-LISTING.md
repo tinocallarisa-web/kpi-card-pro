@@ -34,6 +34,7 @@ WHAT'S NEW IN 2.7.0.0
 
 • Copy and paste format, free: set up one card and give its colors, fonts, sizes and layout to the others, in this report or another. Data, units, thresholds and fx rules stay as they are in each card
 • The trend line fills the width of the card
+• Small Multiples draw one border, on each card, with the width you choose (Pro)
 
 Since 2.6: every figure follows cross-highlighting, fonts and sizes work like the native visuals, and small cards shrink as a whole.
 

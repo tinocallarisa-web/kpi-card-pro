@@ -17,7 +17,7 @@ NEW IN 2.7.0.0
   in the visual shows the format settings as text to copy; Apply on another card
   validates each one (known property, type, range) and saves them in one
   persistProperties call. No data, no clipboard read, no privileges.
-- The trend line fills the card width.
+- Trend line fills the card; one border in Small Multiples (cards only).
 
 SOURCE CODE
 github.com/tinocallarisa-web/kpi-card-pro, branch "certification". Public.

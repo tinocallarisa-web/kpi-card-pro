@@ -2387,7 +2387,10 @@ export class Visual implements IVisual {
             && this.templateName(this.lastDataView?.metadata?.objects) === "report";
         const conFx = fxOn && metrics.length === 1 && !!metrics[0]?.fxBg;
         const fondoRaiz = degradado && !conFx ? degradado : (sinMarco && !conFx ? "transparent" : cardBg);
-        const bw  = sinMarco ? 0 : (this.previewOf("card styling") ? (s.card.borderWidth.value ?? 1) : 1);
+        // 2.7 (Tino, 04-12: "el borde me crea 2, sobra el del objeto"): en la rejilla el marco es de cada tarjeta; el
+        // conjunto no lleva otro, y el grosor elegido se aplica a las tarjetas (renderGrid).
+        const rejilla = metrics.length > 1;
+        const bw  = sinMarco || rejilla ? 0 : (this.previewOf("card styling") ? (s.card.borderWidth.value ?? 1) : 1);
         const br  = this.previewOf("card styling") ? (s.card.borderRadius.value ?? 8) : 8;
         // The content sits at the same place with every style, framed or not: a style changes how
         // the card looks, never how much fits in it, so a laid-out page does not move. Only a
@@ -2395,7 +2398,7 @@ export class Visual implements IVisual {
         const paddingPropio = objCard.padding !== undefined && this.previewOf("card styling");
         const padX = paddingPropio ? (s.card.padding.value ?? 16) : Math.max(0, 8 - bw);
         const padY = paddingPropio ? padX : Math.max(0, 6 - bw);
-        const shadow = sinMarco ? false : (this.previewOf("card styling") ? s.card.shadow.value : true);
+        const shadow = sinMarco || rejilla ? false : (this.previewOf("card styling") ? s.card.shadow.value : true);
 
         // Explicit pixel sizing from the Power BI viewport, with a 100% fallback.
         const vpW = this.viewport.width  > 0 ? `${this.viewport.width}px`  : "100%";
@@ -2587,7 +2590,8 @@ export class Visual implements IVisual {
             const cardBorder = hc ? this.hcFg  : (s2.card.borderColor.value?.value ?? "#E0E0E0");
             const cellBr     = this.previewOf("card styling") ? (s2.card.borderRadius.value ?? 8) : 8;
 
-            const marco = this.ruleFrame(metric, hc, cardBg, cardBorder, 1);
+            const bwCelda = this.previewOf("card styling") ? (s2.card.borderWidth.value ?? 1) : 1;
+            const marco = this.ruleFrame(metric, hc, cardBg, cardBorder, bwCelda);
             // On a gradient style the cards let the gradient through: a solid fill hid it everywhere but
             // the gaps. A rule or fx colour keeps its own fill.
             const sobreDegradado = !hc && !!this.styleGradient() && marco.bg === s2.card.background.value?.value;

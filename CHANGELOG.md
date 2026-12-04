@@ -14,6 +14,11 @@
   the width of the figures, so cards with and without Secondary KPIs looked different side by side. *Reports with the
   trend line below the figures will show a wider line on wide cards.*
 
+### Fixed
+- **Small Multiples drew two borders:** one around each card and another around the whole grid as soon as anything under
+  *Card* was set or a style was chosen. Only the cards have a border now, and *Border Width* (Pro) applies to them: until
+  now it changed the outer one only. *A grid with its own width will show it on every card.*
+
 ## [2.6.0.0] — 2026-12-01
 
 ### Fixed

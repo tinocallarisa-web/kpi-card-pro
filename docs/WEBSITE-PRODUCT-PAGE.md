@@ -190,6 +190,7 @@ buy what they already own.
 ### 2.7.0.0 — in progress
 - **Added:** copy and paste format between cards, in the same report or a different one (free)
 - **Changed:** the trend line fills the width of the card
+- **Fixed:** Small Multiples drew a second border around the grid
 
 ### 2.6.0.0 — December 2026
 - **Changed:** fonts and sizes work like the native visuals; small cards shrink as a whole
