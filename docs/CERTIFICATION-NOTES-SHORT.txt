@@ -1,4 +1,4 @@
-KPI Card Pro 2.6.0.0 - GUID kpiCardProTCViz
+KPI Card Pro 2.7.0.0 - GUID kpiCardProTCViz
 
 FILTER OUT (1180.2.2.3, flagged on 2.1, 2.4, 2.5) - HOW TO SEE IT
 The visual filters outwards. Open the sample .pbix, page 1 "KPI Pro":
@@ -12,12 +12,12 @@ The visual filters outwards. Open the sample .pbix, page 1 "KPI Pro":
 Edit mode without a licence draws Small Multiples and Trend under the Pro
 preview watermark; the clicks work there too.
 
-NEW IN 2.6.0.0
-- Cross-highlight: prior, target, secondary KPIs and trend use the highlights.
-- More than 5,000 rows: fetchMoreData (window 5000, up to 20 more segments); one
-  renderingFinished per update; warning icon if rows remain.
-- Format mode: clicks reach the subselection helper; more subselectables.
-- Font pickers, sizes in pt. npm audit 0, eslint 0.
+NEW IN 2.7.0.0
+- Copy or paste format (free, edit mode only): Format > Style template. A panel
+  in the visual shows the format settings as text to copy; Apply on another card
+  validates each one (known property, type, range) and saves them in one
+  persistProperties call. No data, no clipboard read, no privileges.
+- The trend line fills the card width.
 
 SOURCE CODE
 github.com/tinocallarisa-web/kpi-card-pro, branch "certification". Public.
@@ -42,8 +42,8 @@ after selection or licence use render(), emitting none.
 
 PRIVACY / NETWORK
 No external calls, telemetry or CDN; privileges: []. Image accepts only
-data:image/<type>;base64. Persists only style.template and style.guide, on a
-user click.
+data:image/<type>;base64. Persists only format settings, on a user
+click.
 
 LICENSING
 Plan kpi-card-pro-tcviz, matched on the Service ID; on failure it stays Free.

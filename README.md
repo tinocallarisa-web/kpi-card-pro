@@ -6,7 +6,7 @@
 
 [![AppSource](https://img.shields.io/badge/AppSource-Published-0078D4?logo=microsoft)](https://marketplace.microsoft.com/en-us/product/tino_callarisa.kpicard-pro?tab=Overview)
 [![Power BI API](https://img.shields.io/badge/API-5.11.0-yellow)](https://github.com/microsoft/powerbi-visuals-api)
-[![Version](https://img.shields.io/badge/version-2.6.0.0-brightgreen)](pbiviz.json)
+[![Version](https://img.shields.io/badge/version-2.7.0.0-brightgreen)](pbiviz.json)
 [![License](https://img.shields.io/badge/License-Proprietary-red)](https://tinocallarisa-web.github.io/kpi-card-pro/terms.html)
 
 📖 **[Documentation & Support](https://tinocallarisa-web.github.io/kpi-card-pro/support.html)** ·
@@ -22,9 +22,10 @@ Drop a measure into **Value** and you have a card, in the number format of your 
 **Color rules** to colour the number, the background or the border on track, warning or off track. Add a date to **Trend** and the card
 grows a trend line — and can compare periods by itself, with no date table and no DAX. Add a
 category to **Small Multiples** and the single card becomes a grid, one card per category. Add up
-to three **Secondary KPIs** to show supporting figures beside the headline.
+to three **Secondary KPIs** to show what explains the headline: *Margin* as the value; *Sales*, *Costs* and *Units* beside it.
 
-New in 2.6: cross-highlighting on every figure; fonts and sizes in points like the native visuals; cards that shrink
+New in 2.7: copy the format of one card and paste it into another, in the same report or a different one (free); the trend
+line fills the width of the card. New in 2.6: cross-highlighting on every figure; fonts and sizes in points like the native visuals; cards that shrink
 as a whole; Secondary KPIs beside the value at any size; more than 5,000 rows. New in 2.5: the shared Pro preview
 watermark. New in 2.4: follows the report's theme by default; six Pro styles; the trend below or beside the figures; variance
 in points for percentages. New in 2.2: click a trend point to filter by that period; selection drawn on the card; six style
@@ -65,7 +66,7 @@ format pane.
 | Card background and border colour, images | ✓ | ✓ |
 | Native and modern tooltips, cross-highlighting, bookmarks, context menu | ✓ | ✓ |
 | Keyboard navigation, screen-reader summaries, high contrast | ✓ | ✓ |
-| Report theme and six style templates, setup guide, size-adaptive layout, format on the canvas | ✓ | ✓ |
+| Report theme and six style templates, copy and paste format, setup guide, size-adaptive layout, format on the canvas | ✓ | ✓ |
 | **Six more styles:** Boardroom, Ledger, Editorial, Signal, Aurora, Terrace | ✗ | **✓** |
 | **Conditional formatting (fx)** on the value colour and card background | ✗ | **✓** |
 | **Color rules** — on track / warning / off track on target, prior or the value itself | ✗ | **✓** |
@@ -87,7 +88,7 @@ Power BI shows its licence notification. Reading view shows the free result.
 - **Label (single card)** — Show, font family, size, bold, colour
 - **Variance** — Show, invert, percentage points for % measures, show arrow, font size · *(Pro)* positive / negative / neutral colours, Show as Pill
 - **Color rules (Pro)** — Show, compare with target, prior or the value itself, lower and upper threshold, lower is better, colours, apply to the value, an accent bar, the background or the border, show status text
-- **Style template** — Report theme (default), Classic, Clean, Bold, Minimal, Soft, Midnight; Pro: Boardroom, Ledger, Editorial, Signal, Aurora, Terrace; setup guide on or off
+- **Style template** — Report theme (default), Classic, Clean, Bold, Minimal, Soft, Midnight; Pro: Boardroom, Ledger, Editorial, Signal, Aurora, Terrace; copy or paste format; setup guide on or off
 - **Prior & Target** — Show, font family, size, colour
 - **Value & comparison (Pro)** — Value shows (total, latest point, last N points), window size, compare against, show period label
 - **Secondary KPIs (Pro)** — Show, position (auto / right / bottom), min width beside value (small multiples), show variance, font family, text sizes and colours

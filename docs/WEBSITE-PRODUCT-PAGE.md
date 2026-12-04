@@ -1,6 +1,6 @@
 # KPI Card Pro — TCViz Web Product Page Content
 
-Content for the four tabs of the TCViz product page. Current version: **2.4.0.0**.
+Content for the four tabs of the TCViz product page. Current version: **2.7.0.0**.
 
 The live page is generated from `src/data.jsx` in the **tcviz-web** repository
 (https://tcviz.com/product/horizon-kpi/). This file is the draft: copy the changes there.
@@ -38,8 +38,9 @@ commercial reporting by channel, operations by site, finance by cost centre.
 
 **At a glance**
 - Value, prior-period variance and target in a single card, in your model's number formats
-- **New in 2.4:** follows the report's theme by default; six Pro styles; the trend below or beside the figures; a percentage varies in points
-- Up to three secondary KPIs beside the headline, placed automatically
+- **New in 2.7:** copy the format of one card and paste it into another, in any report (free)
+- Follows the report's theme by default; six Pro styles; the trend below or beside the figures; a percentage varies in points
+- Up to three secondary KPIs beside the headline: Margin as the value; Sales, Costs and Units to explain it
 - A trend line inside the card, with the target drawn period by period
 - One card per category, up to 50, each with its own line
 - A logo per category from an image column in your model
@@ -56,7 +57,7 @@ Everything below is free except the items marked **(Pro)**.
 - The measure in **its own format from your model** — currency, percentage, separators — and in
   the report's language
 - Display units (Auto / K / M / B) on top of that format; decimals only when you set them
-- Font family, size, weight and colour
+- Power BI's font picker, size in points, weight and colour
 - **(Pro)** Prefix and suffix for free text such as `pts`
 
 ### The comparison
@@ -104,8 +105,9 @@ Everything below is free except the items marked **(Pro)**.
 ### Set up and style
 - A setup guide inside the visual, while you edit: it ticks off each field as you add it and offers the templates
 - The report's theme by default, plus six free style templates — Classic, Clean, Bold, Minimal, Soft, Midnight — and six Pro ones — Boardroom, Ledger, Editorial, Signal, Aurora, Terrace — that never override what you set
+- Copy and paste format: the look of one card, as text, into any other — same report or a different one
 - Format on the canvas: click the number, label, trend line or card to format it
-- The number shrinks to fit any size; the grid picks how many columns fit
+- Small cards shrink as a whole, down to 40 %; the grid picks how many columns fit
 
 ### Free vs Pro
 
@@ -116,6 +118,7 @@ Everything below is free except the items marked **(Pro)**.
 | Variance arrow and the invert logic | ✓ | ✓ |
 | Image per card | ✓ | ✓ |
 | The report's theme and six style templates | ✓ | ✓ |
+| Copy and paste format | ✓ | ✓ |
 | Bookmarks, keyboard, high contrast | ✓ | ✓ |
 | **Six more styles** | — | **✓** |
 | **Conditional formatting (fx)** on the value colour and card background | — | **✓** |
@@ -183,6 +186,14 @@ buy what they already own.
 ---
 
 ## TAB 4: CHANGELOG
+
+### 2.7.0.0 — in progress
+- **Added:** copy and paste format between cards, in the same report or a different one (free)
+- **Changed:** the trend line fills the width of the card
+
+### 2.6.0.0 — December 2026
+- **Changed:** fonts and sizes work like the native visuals; small cards shrink as a whole
+- **Fixed:** cross-highlighting applies to every figure on the card; format on the canvas responds to clicks; grids above 5,000 rows load in full
 
 ### 2.4.0.0 — November 2026
 - **Changed:** Latest point and Last N points require Pro; the Small Multiples preview shows five cards; the default look follows the report's theme; a percentage varies in points; a style never moves the layout

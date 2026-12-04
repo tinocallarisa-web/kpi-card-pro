@@ -1,5 +1,7 @@
-# KPI Card Pro — Certification Notes — v2.6.0.0
+# KPI Card Pro — Certification Notes — v2.7.0.0
 
+> **2.7.0.0** — no change to licensing, privileges or Pro features. New free function *Style template → Copy or paste format*: a panel inside the visual, in edit mode only, that shows the card's own format settings as text (JSON) to copy and accepts the same text from another KPI Card Pro. On Apply, only properties that exist in the Format pane are accepted, each with its type and range; texts, fx rules, units, thresholds and periods are never included. Saved in a single `persistProperties` call from the click, never from the selection callback. Copying uses `document.execCommand("copy")` on a click; the clipboard is never read (the user pastes into a text box). `privileges` stays empty. Pro settings pasted without a licence follow the usual gating. The trend line below the figures now fills the width of the card. Full list: CHANGELOG.md.
+>
 > **2.6.0.0** — no change to licensing, privileges or the Free/Pro split. Cross-highlighting: Prior, Target, the Secondary KPIs and the trend now read `highlight` too (they used the totals, so the variance was wrong while highlighting). More than 5,000 rows: `dataReductionAlgorithm.window` 5,000 plus `fetchMoreData(true)` while `metadata.segment` is present, up to 20 segments; every `update()` still emits exactly one `renderingStarted` and one `renderingFinished`/`Failed`, including the one that asks for more rows; if rows remain, `displayWarningIcon`. Format mode: the click handlers no longer call `stopPropagation()` in format mode, so `HtmlSubSelectionHelper` receives them; Prior & Target, Secondary KPIs, image and status are now sub-selectable. Font pickers and sizes in points; the whole card scales when it does not fit. Full list: CHANGELOG.md.
 >
 > **2.5.0.0** — filter out (1180.2.2.3, flagged on 2.1 and 2.4): the sample .pbix shows it on two pages — page 2 "KPI Pro 2" (Small Multiples by country beside a native bar chart: click a card, or a point of its trend line, and the chart filters) and page 1 "KPI Pro" (click a country card and the other four KPI cards recalculate for that country). In edit mode without a licence both are drawn under the Pro preview watermark and the clicks work there too; a single card with no Small Multiples and no Trend has no category to filter by, like the native Card. Also new: conditional formatting selectors created with createDataViewWildcardSelector (same behaviour), the common TCViz Pro preview watermark, npm audit 0. See docs/CERTIFICATION-NOTES-SHORT.txt.
@@ -70,7 +72,7 @@ the single card had nothing selectable at all. In 2.2.0.0:
   properties, so a template cannot unlock Pro card styling.
 - **Setup guide** (free): a panel inside the visual in edit mode only (never in reading view, never in
   format mode). It reads which wells are bound and offers the templates. Its two buttons call
-  `persistProperties` for `style.template` and `style.guide` — always from a user click, never from the
+  `persistProperties` for `style.template` and `style.guide` (2.7: also the format applied with *Copy or paste format*) — always from a user click, never from the
   selection callback.
 - **On-object formatting** (`supportsOnObjectFormatting`, `enablePointerEventsFormatMode`): number,
   label, variance, trend and card, with styles and shortcuts. In format mode a click formats and does not

@@ -1,4 +1,4 @@
-# KPI Card Pro 2.6 — Tips & Hints (Sample File)
+# KPI Card Pro 2.7 — Tips & Hints (Sample File)
 
 Copia estos textos como Text Boxes en Power BI Desktop dentro del archivo .pbix de muestra.
 Crea una página llamada "Tips & Hints" o "How to use" y añade un bloque por sección.
@@ -54,7 +54,18 @@ KPI Card Pro — How to use this visual
 
 ---
 
-## TEXT BOX 5 — No date table, no DAX
+## TEXT BOX 5 — Copy the format of a card
+
+1. Select the card you like: *Format → Style template → Copy or paste format*, then **Copy this format**.
+2. Select another KPI Card Pro, turn on the same switch, paste with Ctrl+V and click **Apply**. One Ctrl+Z undoes it.
+
+- Works in the same report or a different one. Free.
+- Copied: style, colors, fonts, sizes and layout. Not copied: data, texts, fx rules, units, decimals, periods and thresholds.
+- The title, spacing, background and border of Power BI's *General* tab are not copied: set them there.
+
+---
+
+## TEXT BOX 6 — No date table, no DAX
 
 With a date in Trend, *Format → Value & comparison (Pro) → Value shows*: **Total of the period**, **Latest
 point** (against the previous point, or 12 back for the same month last year) or **Last N points**
@@ -62,7 +73,7 @@ point** (against the previous point, or 12 back for the same month last year) or
 
 ---
 
-## TEXT BOX 6 — Filter other visuals from the card
+## TEXT BOX 7 — Filter other visuals from the card
 
 - **Small Multiples:** click a card and the other visuals on the page filter by that category; the other cards dim.
 - **Trend:** click a point of the line and the page filters by that period (and that card).
@@ -75,12 +86,12 @@ point** (against the previous point, or 12 back for the same month last year) or
 
 ---
 
-## TEXT BOX 7 — Free vs Pro
+## TEXT BOX 8 — Free vs Pro
 
 | Feature | Free | Pro |
 |---|---|---|
 | Value, variance, target, your number formats, images | ✅ | ✅ |
-| Report theme and six style templates, setup guide, size-adaptive layout | ✅ | ✅ |
+| Report theme and six style templates, copy and paste format, setup guide, size-adaptive layout | ✅ | ✅ |
 | Six more styles: Boardroom, Ledger, Editorial, Signal, Aurora, Terrace | ❌ | ✅ |
 | Format on the canvas, 12 languages | ✅ | ✅ |
 | Bookmarks, keyboard, screen readers, high contrast | ✅ | ✅ |
@@ -97,10 +108,11 @@ view shows the free result.
 
 ---
 
-## TEXT BOX 8 — Tips
+## TEXT BOX 9 — Tips
 
 - Format percentages in the model: the card uses that format. Never add a "%" suffix to a raw ratio.
 - **Auto** display units handle values from hundreds to billions.
+- **Secondary KPIs** work best with the figures that explain the main one: Margin as the value; Sales, Costs and Units beside it.
 - For costs or effort, switch on **Invert (lower is better)** in Variance.
 - In **Trend**, use a real date column: a month stored as text sorts alphabetically.
 - Small visual? The whole card shrinks by the same factor, down to 40 %; only then does a single card withdraw the extras — trend first (a grid scrolls instead).
@@ -112,8 +124,9 @@ view shows the free result.
 
 ---
 
-## TEXT BOX 9 — Example configurations
+## TEXT BOX 10 — Example configurations
 
 - **Sales dashboard:** Value = Total Revenue · Target = Revenue Budget · Trend = Date · Small Multiples = Region · Color rules on Target, applied to the background.
+- **Margin explained:** Value = Margin · Prior Period = Margin previous year · Secondary KPIs = Sales, Costs, Units.
 - **HR overview:** Value = Headcount · Prior Period = Headcount previous month · Target = Headcount plan.
 - **Cost tracking:** Value = Total Costs · Trend = Date · Value shows = Latest point · Invert = ON · Color rules with *Lower is better*.

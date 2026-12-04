@@ -179,7 +179,7 @@
 
 <div class="wrap">
 
-  <div class="verpill">Visual v2.6.0.0 &nbsp;·&nbsp; docs updated 30 Nov 2026 &nbsp;·&nbsp; <a href="changelog.html">what's new</a></div>
+  <div class="verpill">Visual v2.7.0.0 &nbsp;·&nbsp; docs updated 4 Dec 2026 &nbsp;·&nbsp; <a href="changelog.html">what's new</a></div>
 
   <p class="lead"><strong>A KPI card that puts the answer on the card:</strong> the value, its variance, the target, a trend
   line and a status that says on track, warning or off track. Add a category and the single card becomes a grid of up to
@@ -187,22 +187,16 @@
   highlighting · bookmarks · tooltips and report tooltips · context menu · <strong>custom color rules</strong> ·
   <strong>format on the canvas</strong> (on-object) · <strong>setup guide</strong> inside the visual · keyboard navigation and
   screen-reader summaries · high contrast · <strong>number formats from the model</strong> and dynamic format strings ·
-  <strong>12 panel languages</strong> · the report's theme and 12 style templates · a layout that adapts to the size of the visual.</p>
+  <strong>12 panel languages</strong> · the report's theme, 12 style templates and <strong>copy and paste format</strong> · a layout that adapts to the size of the visual.</p>
 
   <!-- What's new -->
-  <h2 id="whatsnew">What's new in 2.6.0.0</h2>
+  <h2 id="whatsnew">What's new in 2.7.0.0</h2>
   <div class="card">
     <ul>
-      <li><strong>Cross-highlighting is right on every figure.</strong> Click a bar of another visual and Prior, Target, the
-      Secondary KPIs and the trend line now follow the highlighted part, as the number already did, so the variance is the
-      highlighted one.</li>
-      <li><strong>Fonts and sizes like the native visuals:</strong> Power BI's font picker, sizes in points (28 pt number,
-      12 pt label by default), and a font of their own for the Secondary KPIs. <em>A size you had typed before now looks
-      about a third larger.</em></li>
-      <li><strong>Small cards shrink as a whole</strong>, single or in a grid, by the same factor; the number no longer grows to fill
-      a single card. Secondary KPIs show beside the value without stretching the visual.</li>
-      <li><strong>Format on the canvas responds to clicks</strong>, now also on Prior &amp; Target, Secondary KPIs, the image and the
-      status. Grids above 5,000 rows load in full, and the setup guide opens only on a visual you have just added.</li>
+      <li><strong>Copy and paste format (free).</strong> Copy the look of one KPI Card Pro and paste it into another, in the same
+      report or a different one, as a reusable format template. See <a href="#copy-format">Copy and paste format</a>.</li>
+      <li><strong>The trend line fills the width of the card,</strong> up to the Secondary KPIs when they sit at the right, so cards
+      with and without them look alike. <em>On wide cards the line below the figures is now wider than in 2.6.</em></li>
     </ul>
     <p>Full list in the <a href="changelog.html">changelog</a>.</p>
   </div>
@@ -297,6 +291,8 @@
     any size without stretching the visual. In small multiples every card uses the same layout, so they stay comparable;
     there, each card is laid out at least as wide as <em>Min width beside value</em> and scaled down to its cell, so the Secondary KPIs keep their place at any size. They have their own font, size and colours
     for the name and the number.</p>
+    <p><strong>What to put there:</strong> the figures that explain the main one. With <em>Margin</em> in Value, use <em>Sales</em>,
+    <em>Costs</em> and <em>Units</em> as Secondary KPIs: when the margin moves, the card also says which of the three moved it.</p>
   </div>
 
   <!-- Templates -->
@@ -309,6 +305,31 @@
     <p>A style only fills what you have not set yourself: any colour you change wins. It changes colours, weights and the trend's line style, and Ledger and Editorial use a serif unless you chose a font;
     it never changes font sizes or padding, so a laid-out page does not move. On dark cards the variance colours lighten and the Secondary KPIs follow the style to stay readable.</p>
     <p>On Report theme the visual's own container is the frame: the card draws no border, shadow or background around itself. Setting anything under <em>Card</em> brings them back.</p>
+  </div>
+
+  <!-- Copy format -->
+  <h2 id="copy-format">Copy and paste format</h2>
+  <div class="card">
+    <p>Set up one card the way you want it and reuse its look on the others. Free, while you edit the report, in Power BI
+    Desktop and in the Service.</p>
+    <ol>
+      <li>Select the card you like and turn on <em>Format → Style template → Copy or paste format</em>. A panel opens inside the visual.</li>
+      <li>Click <strong>Copy this format</strong>.</li>
+      <li>Select the other KPI Card Pro, turn on the same switch, click the text box and press <strong>Ctrl+V</strong>.</li>
+      <li>Click <strong>Apply</strong>. One Ctrl+Z undoes it.</li>
+    </ol>
+    <p>The format is plain text: keep it in a file, or send it to a colleague, and it works as a format template for any report.</p>
+    <table>
+      <tr><th>Is copied</th><th>Stays as it is in the card you paste into</th></tr>
+      <tr><td>Style template, colors, fonts, text sizes, bold</td><td>Data and fields</td></tr>
+      <tr><td>What is shown and where: variance, trend, Secondary KPIs, columns</td><td>Texts, such as prefix and suffix</td></tr>
+      <tr><td>Card border, radius, padding and shadow (Pro)</td><td>Conditional formatting (fx) rules</td></tr>
+      <tr><td>Color rules: on or off, colors and where they apply (Pro)</td><td>Thresholds, what they compare with and <em>Lower is better</em></td></tr>
+      <tr><td>Trend type, position, height and line (Pro)</td><td>Display units, decimals, invert, percentage points, and the period shown and compared</td></tr>
+    </table>
+    <p>Theme colors are pasted as fixed colors, so they do not change if the other report uses another theme. Settings never changed in
+    the first card go back to their default in the second. Power BI's own <em>General</em> tab (title, spacing,
+    background, border) belongs to the container, not to the visual, and is not copied.</p>
   </div>
 
   <!-- Interaction -->
@@ -338,7 +359,7 @@
       <li>Small Multiples <em>Columns</em> is a maximum: when the cards would be narrower than about 150 px, fewer columns are used.</li>
       <li>Only when a single card does not fit even at 40 % are the extras withdrawn, in this order: trend, prior/target line,
       secondary KPIs, status text, variance and label. The number always stays.</li>
-      <li>The trend line is as wide as the figures above it, and sits at the foot of the card — at the same height in every card of a grid.</li>
+      <li>The trend line below the figures fills the width of the card, up to the Secondary KPIs when they sit at the right, and sits at the foot of the card — at the same height in every card of a grid.</li>
     </ul>
   </div>
 
@@ -350,7 +371,7 @@
     or the card itself to format it right there; <em>More options</em> opens its card in the Format pane. Fonts use Power BI's
     font picker and sizes are in points, as in the native visuals.</p>
     <ul>
-      <li><strong>Style template</strong> — template, setup guide.</li>
+      <li><strong>Style template</strong> — template, copy or paste format, setup guide.</li>
       <li><strong>Card</strong> — background, border colour; (Pro) border width, radius, padding, drop shadow.</li>
       <li><strong>Main Value</strong> — font, size (pt), bold, colour, display units, decimal places; (Pro) prefix and suffix.</li>
       <li><strong>Label</strong> — show, font, size, bold, colour.</li>
@@ -379,7 +400,7 @@
   <h2 id="free-pro">Free vs Pro</h2>
   <div class="card">
     <p><strong>Free</strong> — a complete card: value, prior-period variance with arrow and invert, target; your model's formats,
-    display units and decimals; label and card colours; images; the report's theme and six style templates; the setup guide; the size-adaptive layout;
+    display units and decimals; label and card colours; images; the report's theme and six style templates; copy and paste format; the setup guide; the size-adaptive layout;
     tooltips; cross-highlighting, bookmarks, keyboard, screen-reader summaries and high contrast; format on the canvas.</p>
     <p><strong>Pro</strong> — six more styles; color rules; conditional formatting (fx) on the value colour and card background; the trend line, below or beside the figures, with its target, hover values, clickable points and period comparisons;
     Small Multiples (up to 50 cards, 1 to 6 columns, with their spacing and title options); Secondary KPIs; prefix and suffix; variance pill and colours; extra
@@ -390,6 +411,12 @@
 
   <!-- FAQ -->
   <h2 id="faq">FAQ</h2>
+  <details><summary>How do I give several cards the same look?</summary><div class="faq-body"><p>Format one card, turn on <em>Format → Style template → Copy or paste format</em>, click <strong>Copy this format</strong> and paste it into the others. It works across reports. Every step is in <a href="#copy-format">Copy and paste format</a>.</p></div></details>
+  <details><summary>I pasted a format and the title or the spacing did not change.</summary><div class="faq-body"><p>They are in Power BI's <em>General</em> tab, which belongs to the visual's container: a custom visual cannot read or change it. Set them there.</p></div></details>
+  <details><summary>I pasted a format and the units, the thresholds or my fx rules did not change.</summary><div class="faq-body"><p>On purpose. They depend on the measure of each card: copying them could make a card show the wrong unit or call “on track” something that is not.</p></div></details>
+  <details><summary>I pasted a format without a licence and see a “Pro preview” watermark.</summary><div class="faq-body"><p>The card you copied uses Pro settings. While you edit they are drawn working under the watermark; reading view shows the free result. Ctrl+Z brings the previous look back.</p></div></details>
+  <details><summary>“This text is not a copied format” or “This format comes from another visual”.</summary><div class="faq-body"><p>Copy the format again with <strong>Copy this format</strong> in a KPI Card Pro and paste the whole text, unchanged. Formats from other visuals are not accepted.</p></div></details>
+  <details><summary>The trend line is wider than before.</summary><div class="faq-body"><p>Since 2.7 it fills the width of the card, or up to the Secondary KPIs when they are at the right. For a short line beside the number, choose <em>Trend → Position → Right</em> (Pro).</p></div></details>
   <details><summary>After the update the card looks different.</summary><div class="faq-body"><p>Since 2.4 a card with no style of its own follows the report's theme and draws no frame inside the visual's container. Choose <em>Format → Style template → Classic</em> for the previous colours and frame; the padding stays tighter unless you set your own (Pro).</p></div></details>
   <details><summary>My percentage shows “pp” in the variance.</summary><div class="faq-body"><p>A measure formatted as a percentage varies in points: 25% to 27% is ▲ 2.0 pp, not ▲ 8%. For the relative change, turn off <em>Variance → Percentage points for % measures</em>.</p></div></details>
   <details><summary>With a Trend, a percentage is empty.</summary><div class="faq-body"><p>The card uses the total Power BI calculates for each card, because adding up monthly percentages gives a wrong figure. If Power BI sends no total, the card leaves the percentage out. Without a Trend field the card shows the measure directly.</p></div></details>
@@ -427,7 +454,7 @@
   <details><summary>Do bookmarks keep my selection?</summary><div class="faq-body"><p>Bookmarks keep the card or the trend points you selected and the filters of the page. Like every Power BI visual, they do not keep formatting.</p></div></details>
   <details><summary>Can I use it with the keyboard and a screen reader?</summary><div class="faq-body"><p>Yes. Tab enters the visual, arrow keys and Home/End move between cards, Enter or Space selects; clicking empty space clears. The trend line works as a slider: arrow keys step through the points, each one announced, and Enter filters by it. Screen readers hear the whole card — value, period, variance, target and status.</p></div></details>
   <details><summary>Does it support high contrast?</summary><div class="faq-body"><p>Yes. With a Windows high-contrast theme the card uses the theme’s colours, and the status (on track, warning, off track) is written as text so it never depends on colour.</p></div></details>
-  <details><summary>What does the free version include?</summary><div class="faq-body"><p>A complete card: value, variance with its arrow and invert logic, target, your number formats, images, the report's theme and six style templates, the setup guide, the automatic size, format on the canvas, bookmarks, keyboard, screen readers and high contrast. See <a href="#free-pro">Free and Pro</a> for the full list.</p></div></details>
+  <details><summary>What does the free version include?</summary><div class="faq-body"><p>A complete card: value, variance with its arrow and invert logic, target, your number formats, images, the report's theme and six style templates, copy and paste format, the setup guide, the automatic size, format on the canvas, bookmarks, keyboard, screen readers and high contrast. See <a href="#free-pro">Free and Pro</a> for the full list.</p></div></details>
   <details><summary>How do I get Pro or the free trial?</summary><div class="faq-body"><p>On the visual’s Microsoft AppSource page choose <strong>Buy now</strong>, not “Install free” — the first month is free. Buy with the same account you use in Power BI and restart Power BI Desktop; the Pro features unlock by themselves. If you see “Billing country mismatch”, change the country with the globe icon at the top of the page. See <a href="https://tcviz.com/licensing.html">tcviz.com/licensing.html</a>.</p></div></details>
 
   <!-- Contact -->
@@ -440,7 +467,7 @@
       <a href="https://github.com/tinocallarisa-web/kpi-card-pro/discussions" target="_blank">GitHub Discussions</a> or
       <a href="https://github.com/tinocallarisa-web/kpi-card-pro/issues/new" target="_blank">open an issue</a>.
       Licensing questions: include your AppSource order reference.</p>
-      <p>Every message is read and answered by a person — the developer of the visual — not by a bot.</p>
+      <p>There is no bot: a person reads and replies to every message, the developer of the visual.</p>
     </div>
   </div>
   <div class="cta">
