@@ -13,6 +13,9 @@
 - **The trend line fills the width of the card,** up to the Secondary KPIs when they sit at the right. In 2.6 it kept to
   the width of the figures, so cards with and without Secondary KPIs looked different side by side. *Reports with the
   trend line below the figures will show a wider line on wide cards.*
+- **Small Multiples line up.** The cards start level with the visual's title instead of 8 px inside (a colored background
+  or your own *Padding* keeps the margin), and the Secondary KPIs column has the same width in every card, so images,
+  separators and trend lines fall in the same place.
 
 ### Fixed
 - **Small Multiples drew two borders:** one around each card and another around the whole grid as soon as anything under

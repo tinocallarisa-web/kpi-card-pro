@@ -2386,7 +2386,11 @@ export class Visual implements IVisual {
         const sinMarco = !hc && metrics.length >= 1 && Object.keys(objCard).length === 0
             && this.templateName(this.lastDataView?.metadata?.objects) === "report";
         const conFx = fxOn && metrics.length === 1 && !!metrics[0]?.fxBg;
-        const fondoRaiz = degradado && !conFx ? degradado : (sinMarco && !conFx ? "transparent" : cardBg);
+        // 2.7 (Tino, 04-12): en la rejilla sin color de fondo propio, el conjunto no pinta nada ni deja margen, y las
+        // tarjetas quedan a ras del título del visual. Con un fondo de color el margen sí hace falta.
+        const mismoColor = (a: string, b: string) => String(a).toLowerCase() === String(b).toLowerCase();
+        const rejillaLisa = metrics.length > 1 && !hc && !degradado && (sinMarco || mismoColor(cardBg, themeBg));
+        const fondoRaiz = degradado && !conFx ? degradado : ((sinMarco || rejillaLisa) && !conFx ? "transparent" : cardBg);
         // 2.7 (Tino, 04-12: "el borde me crea 2, sobra el del objeto"): en la rejilla el marco es de cada tarjeta; el
         // conjunto no lleva otro, y el grosor elegido se aplica a las tarjetas (renderGrid).
         const rejilla = metrics.length > 1;
@@ -2396,8 +2400,8 @@ export class Visual implements IVisual {
         // the card looks, never how much fits in it, so a laid-out page does not move. Only a
         // padding the author chose changes it.
         const paddingPropio = objCard.padding !== undefined && this.previewOf("card styling");
-        const padX = paddingPropio ? (s.card.padding.value ?? 16) : Math.max(0, 8 - bw);
-        const padY = paddingPropio ? padX : Math.max(0, 6 - bw);
+        const padX = paddingPropio ? (s.card.padding.value ?? 16) : rejillaLisa ? 0 : Math.max(0, 8 - bw);
+        const padY = paddingPropio ? padX : rejillaLisa ? 0 : Math.max(0, 6 - bw);
         const shadow = sinMarco || rejilla ? false : (this.previewOf("card styling") ? s.card.shadow.value : true);
 
         // Explicit pixel sizing from the Power BI viewport, with a 100% fallback.
@@ -2484,6 +2488,7 @@ export class Visual implements IVisual {
         // En la rejilla la escala va primero: los secundarios se deciden con la tarjeta ya a su ancho de diseño.
         const rejillaRender = root.querySelector(".kpi-grid") as HTMLElement | null;
         if (rejillaRender) this.escalaRejilla(rejillaRender);
+        this.igualarColumnas(root);
         this.igualarSubFilas(root);
         if (this.fAncho < 1) this.escalaTarjeta(root, this.fAncho);   // antes de decidir dónde van los secundarios
         this.fitSecondaryColumns(root);
@@ -2491,7 +2496,7 @@ export class Visual implements IVisual {
         // Segunda pasada con el tamaño final: la barra de desplazamiento de la rejilla
         // aparece despues del primer ajuste y estrecha las tarjetas, y un numero que cabia
         // pasaba a salir recortado ("52.6…") sin que nada lo moviera a la lista.
-        requestAnimationFrame(() => { if (root.isConnected) { this.igualarSubFilas(root); this.fitSecondaryColumns(root); this.fitToSize(root); this.dbgOverlay("raf"); } });
+        requestAnimationFrame(() => { if (root.isConnected) { this.igualarColumnas(root); this.igualarSubFilas(root); this.fitSecondaryColumns(root); this.fitToSize(root); this.dbgOverlay("raf"); } });
         this.dbgOverlay("render");
         // El swap de arriba vacia el contenedor, asi que la marca se reinserta aqui:
         // encenderla sobre un nodo desconectado no pinta nada.
@@ -3518,6 +3523,24 @@ export class Visual implements IVisual {
             return k.some(t => Math.abs(t - k[0]) > 1);
         });
         if (partida) { for (const f of filas) { f.style.flexDirection = "column"; f.style.gap = "0"; } }
+    }
+
+    /**
+     * Rejilla: la columna de secundarios con el mismo ancho en todas las tarjetas, el de la cifra más larga. Antes cada
+     * una medía lo suyo y la imagen, el separador y el final de la tendencia caían en sitios distintos (Tino, 04-12).
+     * Si con el ancho común alguna no cabe en su tope (45 % de la tarjeta), se queda cada una con el suyo.
+     */
+    private igualarColumnas(root: HTMLElement): void {
+        if (!root.querySelector(".kpi-grid")) { return; }
+        const cols = (Array.from(root.querySelectorAll(".kpi-secondary-col")) as HTMLElement[]).filter(c => c.clientWidth > 0);
+        const libre = "max-content max-content";
+        for (const c of cols) { c.style.gridTemplateColumns = libre; }
+        if (cols.length < 2) { return; }
+        const anchos = cols.map(c => getComputedStyle(c).gridTemplateColumns.split(" ").map(parseFloat));
+        if (anchos.some(a => a.length !== 2 || a.some(n => !isFinite(n)))) { return; }
+        const max = [0, 1].map(i => Math.ceil(Math.max(...anchos.map(a => a[i])) * 10) / 10);
+        for (const c of cols) { c.style.gridTemplateColumns = `${max[0]}px ${max[1]}px`; }
+        if (cols.some(c => c.scrollWidth > c.clientWidth + 1)) { for (const c of cols) { c.style.gridTemplateColumns = libre; } }
     }
 
     private fitSecondaryColumns(root: HTMLElement): void {
