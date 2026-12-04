@@ -1,5 +1,18 @@
 # Changelog — KPI Card Pro
 
+## [2.7.0.0] — in progress
+
+### Added
+- **Copy and paste format (free).** *Style template → Copy or paste format* opens a panel inside the visual while you
+  edit: copy the look of one KPI Card Pro as text and paste it into another, in the same report or a different one.
+  Colors, fonts, sizes and layout travel. Data, texts, fx rules, units, decimals, periods and status thresholds stay as
+  they are in the card you paste into. Theme colors are pasted as fixed colors.
+
+### Changed
+- **The trend line fills the width of the card,** up to the Secondary KPIs when they sit at the right. In 2.6 it kept to
+  the width of the figures, so cards with and without Secondary KPIs looked different side by side. *Reports with the
+  trend line below the figures will show a wider line on wide cards.*
+
 ## [2.6.0.0] — 2026-12-01
 
 ### Fixed
