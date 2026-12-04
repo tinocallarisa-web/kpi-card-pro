@@ -10,6 +10,7 @@
 import powerbi from "powerbi-visuals-api";
 import { FormattingSettingsService } from "powerbi-visuals-utils-formattingmodel";
 import { LANDING_ICON } from "./landingIcon";
+import { PanelFormato, cambiosFormato, crearPanelFormato, especificarFormato } from "./comun/plantilla";
 import "./../style/landing.less";
 import { createProWatermark, renderProWatermark } from "./comun/watermark";
 import { valueFormatter } from "powerbi-visuals-utils-formattingutils";
@@ -296,6 +297,8 @@ export class Visual implements IVisual {
     /** Paso del asistente de configuración (2 = comparación, 3 = estilo). El 1 es la
      *  pantalla de inicio: mientras no hay medida no hay tarjeta sobre la que flotar. */
     private guideStep = 2;
+    /** Copiar y pegar formato (2.7). Un solo elemento que se vuelve a colgar en cada render, para no perder lo pegado. */
+    private panelFormato: PanelFormato | null = null;
     /** Claves de lo seleccionado al pintar: tarjetas y puntos de la tendencia. */
     private selKeys: Set<string> = new Set();
     /** Selección tal como llega (propia o de un marcador), para comparar también con equals/includes. */
@@ -1592,6 +1595,26 @@ export class Visual implements IVisual {
         return g;
     }
 
+    /**
+     * Copiar y pegar formato (2.7). Viaja el aspecto; se queda lo que cambia la cifra o su lectura: unidades, decimales,
+     * textos, periodo, umbrales y "menos es mejor" (una tarjeta de costes pegada de una de ventas saldría verde al subir).
+     */
+    private static readonly FORMATO_FUERA = ["style.guide", "style.copyFormat", "mainValue.displayUnit", "mainValue.decimalPlaces",
+        "variance.invertColors", "variance.asPoints", "status.basis", "status.lowThreshold", "status.highThreshold",
+        "status.lowerIsBetter", "period.valueMode", "period.windowSize", "period.compareOffset", "accessibility"];
+
+    private buildFormatPanel(hc: boolean): HTMLElement {
+        const spec = () => especificarFormato((this.formattingSettings as any).cards, Visual.FORMATO_FUERA);
+        const objetos = () => this.lastDataView?.metadata?.objects as any;
+        this.panelFormato = this.panelFormato || crearPanelFormato({
+            visual: "kpi-card", nombre: "KPI Card Pro", locale: String((this.host as any).locale || "en-US"), spec, objetos,
+            aplicar: nuevo => this.host.persistProperties(cambiosFormato(nuevo, objetos(), spec(), { style: { copyFormat: false } }) as any),
+            cerrar: () => this.host.persistProperties({ merge: [{ objectName: "style", selector: null as any, properties: { copyFormat: false } }] })
+        });
+        this.panelFormato.colores(hc ? { fondo: this.hcBg, texto: this.hcFg, borde: this.hcSel } : null);
+        return this.panelFormato.el;
+    }
+
     // ─── Landing Page ────────────────────────────────────────────────────────
 
     private renderLandingPage(): void {
@@ -2441,7 +2464,10 @@ export class Visual implements IVisual {
 
         // Asistente de configuración (2.2.0.0): solo editando y con datos; desde 2.6 solo en un visual recién añadido.
         const guiaPedida = (this.lastDataView?.metadata?.objects as any)?.style?.guide === true;   // encendida a mano en el panel
-        if (metrics.length > 0 && (this.nacioVacio || guiaPedida) && this.editing && !this.formatMode && s.style.guide.value
+        const formatoPedido = metrics.length > 0 && this.editing && !this.formatMode && s.style.copyFormat.value && this.allowInter() !== false;
+        if (formatoPedido) root.appendChild(this.buildFormatPanel(hc));
+        else this.panelFormato = null;   // al cerrarlo se olvida lo pegado
+        if (!formatoPedido && metrics.length > 0 && (this.nacioVacio || guiaPedida) && this.editing && !this.formatMode && s.style.guide.value
             && this.allowInter() !== false) {
             const m0 = metrics[0];
             root.appendChild(this.buildGuide(hc, this.formatMetricValue(m0.highlightValue !== null ? m0.highlightValue : m0.value, m0.formats.value)));

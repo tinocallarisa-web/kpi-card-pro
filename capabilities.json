@@ -246,6 +246,13 @@
             ]
           }
         },
+        "copyFormat": {
+            "displayName": "Copy or paste format",
+            "displayNameKey": "Prop_Style_CopyFormat",
+            "type": {
+                "bool": true
+            }
+        },
         "guide": {
           "displayName": "Setup guide",
           "displayNameKey": "Prop_Style_Guide",

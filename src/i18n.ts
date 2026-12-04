@@ -29,6 +29,11 @@ export const I18N: Record<string, I18nCard> = {
                     "terrace": "Enum_Style_Terrace"
                 }
             },
+            "copyFormat": {
+                "k": "Prop_Style_CopyFormat",
+                "d": undefined,
+                "e": {}
+            },
             "guide": {
                 "k": "Prop_Style_Guide",
                 "d": undefined,

@@ -152,6 +152,7 @@
   "Prop_Status_Show": "显示",
   "Prop_Status_ShowText": "显示状态文本",
   "Prop_Status_Warn": "警告颜色",
+  "Prop_Style_CopyFormat": "复制或粘贴格式",
   "Prop_Style_Guide": "设置指南",
   "Prop_Style_Template": "模板",
   "Prop_Suffix": "后缀 (Pro)",

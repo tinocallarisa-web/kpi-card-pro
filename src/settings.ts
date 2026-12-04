@@ -500,10 +500,16 @@ class StyleSettings extends FormattingSettingsCard {
         description: "Shows the step-by-step setup panel while you edit. It never appears in reading view.",
         value: true
     });
+    // 2.7: abre el panel de copiar y pegar formato (src/comun/plantilla.ts). Se apaga solo al aplicar o cerrar.
+    copyFormat = new formattingSettings.ToggleSwitch({
+        name: "copyFormat", displayName: "Copy or paste format",
+        description: "Opens a panel inside the visual to copy its format as text and paste it into another KPI Card Pro, in this report or another one. It never appears in reading view.",
+        value: false
+    });
     name = "style";
     displayName = "Style template";
     description = "Fills only what you have not set yourself: any setting you change wins.";
-    slices = [this.template, this.guide];
+    slices = [this.template, this.copyFormat, this.guide];
 }
 
 // ─── Card: Accessibility ─────────────────────────────────────────────────────

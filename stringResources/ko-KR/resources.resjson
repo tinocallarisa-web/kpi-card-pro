@@ -152,6 +152,7 @@
   "Prop_Status_Show": "표시",
   "Prop_Status_ShowText": "상태 텍스트 표시",
   "Prop_Status_Warn": "경고 색",
+  "Prop_Style_CopyFormat": "서식 복사 또는 붙여넣기",
   "Prop_Style_Guide": "설정 가이드",
   "Prop_Style_Template": "템플릿",
   "Prop_Suffix": "접미사 (Pro)",

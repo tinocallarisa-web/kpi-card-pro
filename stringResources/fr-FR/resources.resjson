@@ -152,6 +152,7 @@
   "Prop_Status_Show": "Afficher",
   "Prop_Status_ShowText": "Afficher le texte d'état",
   "Prop_Status_Warn": "Couleur d'avertissement",
+  "Prop_Style_CopyFormat": "Copier ou coller la mise en forme",
   "Prop_Style_Guide": "Guide de configuration",
   "Prop_Style_Template": "Modèle",
   "Prop_Suffix": "Suffixe (Pro)",
