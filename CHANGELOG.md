@@ -6,7 +6,8 @@
 - **Copy and paste format (free).** *Style template → Copy or paste format* opens a panel inside the visual while you
   edit: copy the look of one KPI Card Pro as text and paste it into another, in the same report or a different one.
   Colors, fonts, sizes and layout travel. Data, texts, fx rules, units, decimals, periods and status thresholds stay as
-  they are in the card you paste into. Theme colors are pasted as fixed colors.
+  they are in the card you paste into. Theme colors are pasted as fixed colors. Power BI's own
+  *General* tab (title, spacing, background, border) is not part of the visual and is not copied.
 
 ### Changed
 - **The trend line fills the width of the card,** up to the Secondary KPIs when they sit at the right. In 2.6 it kept to
