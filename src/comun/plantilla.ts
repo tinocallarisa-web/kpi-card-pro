@@ -24,7 +24,7 @@
  *   root.appendChild(this.panelFormato.el);      // el mismo elemento en cada render: no se pierde lo pegado
  */
 
-export const PLANTILLA_VERSION = "1.0.0";
+export const PLANTILLA_VERSION = "1.1.0";
 
 type Tipo = "color" | "numero" | "si" | "lista" | "fuente";
 export interface PropiedadFormato { tipo: Tipo; min?: number; max?: number; valores?: string[]; }
@@ -41,8 +41,11 @@ const tiene = (o: any, k: string): boolean => !!o && Object.prototype.hasOwnProp
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const MAX_TEXTO = 100000;
 
-/** Lista blanca sacada del propio panel de formato. `fuera`: "objeto" u "objeto.propiedad". Los textos nunca entran. */
-export function especificarFormato(cards: any[], fuera: string[]): EspecificacionFormato {
+/**
+ * Lista blanca sacada del propio panel de formato. `fuera`: "objeto" u "objeto.propiedad". Los textos nunca entran.
+ * `listas`: valores de los desplegables que los toman de capabilities.json (AutoDropdown), como "objeto.propiedad".
+ */
+export function especificarFormato(cards: any[], fuera: string[], listas: Record<string, string[]> = {}): EspecificacionFormato {
     const out: EspecificacionFormato = {};
     for (const c of cards || []) {
         if (fuera.indexOf(c.name) >= 0) continue;
@@ -50,7 +53,8 @@ export function especificarFormato(cards: any[], fuera: string[]): Especificacio
         if (c.topLevelSlice) slices.push(c.topLevelSlice);
         for (const s of slices) {
             if (!s || !s.name || fuera.indexOf(c.name + "." + s.name) >= 0) continue;
-            const p = propiedad(s);
+            const p: PropiedadFormato | null = tiene(listas, c.name + "." + s.name)
+                ? { tipo: "lista", valores: listas[c.name + "." + s.name] } : propiedad(s);
             if (p) (out[c.name] = out[c.name] || {})[s.name] = p;
         }
     }
