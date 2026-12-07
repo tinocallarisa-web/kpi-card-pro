@@ -224,5 +224,6 @@
   "Prop_SM_TitleAlign": "Titeluitlijning",
   "Enum_al_left": "Links",
   "Enum_al_center": "Midden",
-  "Warn_Rows": "Power BI heeft slechts een deel van de rijen verzonden: sommige kaarten of trendpunten kunnen ontbreken."
+  "Warn_Rows": "Power BI heeft slechts een deel van de rijen verzonden: sommige kaarten of trendpunten kunnen ontbreken.",
+  "UI_ProPreview": "Pro-voorbeeld"
 }

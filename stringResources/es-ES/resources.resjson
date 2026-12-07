@@ -224,5 +224,6 @@
   "Prop_SM_TitleAlign": "Alineación del título",
   "Enum_al_left": "Izquierda",
   "Enum_al_center": "Centro",
-  "Warn_Rows": "Power BI solo ha enviado parte de las filas: pueden faltar tarjetas o puntos de la tendencia."
+  "Warn_Rows": "Power BI solo ha enviado parte de las filas: pueden faltar tarjetas o puntos de la tendencia.",
+  "UI_ProPreview": "Vista previa Pro"
 }

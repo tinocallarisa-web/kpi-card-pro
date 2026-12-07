@@ -224,5 +224,6 @@
   "Prop_SM_TitleAlign": "Titelausrichtung",
   "Enum_al_left": "Links",
   "Enum_al_center": "Mitte",
-  "Warn_Rows": "Power BI hat nur einen Teil der Zeilen gesendet: Einige Karten oder Trendpunkte können fehlen."
+  "Warn_Rows": "Power BI hat nur einen Teil der Zeilen gesendet: Einige Karten oder Trendpunkte können fehlen.",
+  "UI_ProPreview": "Pro-Vorschau"
 }

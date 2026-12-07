@@ -224,5 +224,6 @@
   "Prop_SM_TitleAlign": "Title alignment",
   "Enum_al_left": "Left",
   "Enum_al_center": "Center",
-  "Warn_Rows": "Power BI sent only part of the rows: some cards or trend points may be missing."
+  "Warn_Rows": "Power BI sent only part of the rows: some cards or trend points may be missing.",
+  "UI_ProPreview": "Pro preview"
 }

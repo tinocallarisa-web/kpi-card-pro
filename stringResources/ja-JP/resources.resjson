@@ -224,5 +224,6 @@
   "Prop_SM_TitleAlign": "タイトルの配置",
   "Enum_al_left": "左",
   "Enum_al_center": "中央",
-  "Warn_Rows": "Power BI から一部の行しか送信されていません。一部のカードや傾向のポイントが表示されない可能性があります。"
+  "Warn_Rows": "Power BI から一部の行しか送信されていません。一部のカードや傾向のポイントが表示されない可能性があります。",
+  "UI_ProPreview": "Pro プレビュー"
 }

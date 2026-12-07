@@ -87,6 +87,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "Status_OfTarget": "{0} des Ziels",
         "Status_Warn": "Warnung",
         "UI_Points": "PP",
+        "UI_ProPreview": "Pro-Vorschau",
         "Warn_Rows": "Power BI hat nur einen Teil der Zeilen gesendet: Einige Karten oder Trendpunkte können fehlen."
     },
     "es-ES": {
@@ -172,6 +173,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "Status_OfTarget": "{0} del objetivo",
         "Status_Warn": "Atención",
         "UI_Points": "p.p.",
+        "UI_ProPreview": "Vista previa Pro",
         "Warn_Rows": "Power BI solo ha enviado parte de las filas: pueden faltar tarjetas o puntos de la tendencia."
     },
     "fr-FR": {
@@ -257,6 +259,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "Status_OfTarget": "{0} de l'objectif",
         "Status_Warn": "Attention",
         "UI_Points": "pts",
+        "UI_ProPreview": "Aperçu Pro",
         "Warn_Rows": "Power BI n'a envoyé qu'une partie des lignes : certaines cartes ou certains points de la tendance peuvent manquer."
     },
     "it-IT": {
@@ -342,6 +345,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "Status_OfTarget": "{0} dell'obiettivo",
         "Status_Warn": "Attenzione",
         "UI_Points": "p.p.",
+        "UI_ProPreview": "Anteprima Pro",
         "Warn_Rows": "Power BI ha inviato solo una parte delle righe: potrebbero mancare alcune schede o punti della tendenza."
     },
     "ja-JP": {
@@ -428,6 +432,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "Status_OfTarget": "目標の {0}",
         "Status_Warn": "警告",
         "UI_Points": "pt",
+        "UI_ProPreview": "Pro プレビュー",
         "Warn_Rows": "Power BI から一部の行しか送信されていません。一部のカードや傾向のポイントが表示されない可能性があります。"
     },
     "ko-KR": {
@@ -514,6 +519,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "Status_OfTarget": "목표의 {0}",
         "Status_Warn": "경고",
         "UI_Points": "%p",
+        "UI_ProPreview": "Pro 미리 보기",
         "Warn_Rows": "Power BI가 행의 일부만 보냈습니다. 일부 카드나 추세 지점이 누락될 수 있습니다."
     },
     "nl-NL": {
@@ -594,6 +600,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "Status_OfPrior": "{0} van vorige",
         "Status_OfTarget": "{0} van doel",
         "Status_Warn": "Waarschuwing",
+        "UI_ProPreview": "Pro-voorbeeld",
         "Warn_Rows": "Power BI heeft slechts een deel van de rijen verzonden: sommige kaarten of trendpunten kunnen ontbreken."
     },
     "pl-PL": {
@@ -679,6 +686,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "Status_OfTarget": "{0} celu",
         "Status_Warn": "Ostrzeżenie",
         "UI_Points": "p.p.",
+        "UI_ProPreview": "Podgląd Pro",
         "Warn_Rows": "Power BI przesłał tylko część wierszy: może brakować niektórych kart lub punktów trendu."
     },
     "pt-BR": {
@@ -764,6 +772,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "Status_OfTarget": "{0} da meta",
         "Status_Warn": "Alerta",
         "UI_Points": "p.p.",
+        "UI_ProPreview": "Prévia Pro",
         "Warn_Rows": "O Power BI enviou apenas parte das linhas: podem faltar cartões ou pontos da tendência."
     },
     "pt-PT": {
@@ -849,6 +858,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "Status_OfTarget": "{0} da meta",
         "Status_Warn": "Alerta",
         "UI_Points": "p.p.",
+        "UI_ProPreview": "Prévia Pro",
         "Warn_Rows": "O Power BI enviou apenas parte das linhas: podem faltar cartões ou pontos da tendência."
     },
     "zh-CN": {
@@ -935,6 +945,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "Status_OfTarget": "目标的 {0}",
         "Status_Warn": "警告",
         "UI_Points": "个百分点",
+        "UI_ProPreview": "Pro 预览",
         "Warn_Rows": "Power BI 仅发送了部分行：可能缺少某些卡片或趋势点。"
     }
 };

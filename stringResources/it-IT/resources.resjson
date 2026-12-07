@@ -224,5 +224,6 @@
   "Prop_SM_TitleAlign": "Allineamento titolo",
   "Enum_al_left": "Sinistra",
   "Enum_al_center": "Centro",
-  "Warn_Rows": "Power BI ha inviato solo una parte delle righe: potrebbero mancare alcune schede o punti della tendenza."
+  "Warn_Rows": "Power BI ha inviato solo una parte delle righe: potrebbero mancare alcune schede o punti della tendenza.",
+  "UI_ProPreview": "Anteprima Pro"
 }
