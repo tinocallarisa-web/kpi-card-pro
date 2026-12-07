@@ -1,6 +1,6 @@
 # Changelog — KPI Card Pro
 
-## [2.7.0.0] — in progress
+## [2.7.0.0] — 2026-12-07
 
 ### Added
 - **Copy and paste format (free).** *Style template → Copy or paste format* opens a panel inside the visual while you
